@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Comanda Digital - Don's Pizzaria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-papyrus: #191009;
+      --bg-surface: #130c07;
+      --text-parchment: #f8eed8;
+      --text-muted: #d8c29d;
+      --gold: #e5b754;
+      --gold-soft: rgba(229, 183, 84, 0.45);
+      --border-soft: rgba(248, 238, 216, 0.16);
+    }
+
+    /* Garantia explícita de ocultação para abas e painéis */
+    .hidden {
+      display: none !important;
+    }
+
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      box-sizing: border-box;
+    }
+
+    input, textarea, select {
+      user-select: text;
+    }
+
+    .font-trattoria {
+      font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+    }
+
+    .font-italiano {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Fundo de papiro antigo italiano com detalhes dourados, pretos e brancos */
+    body {
+      margin: 0;
+      background-color: var(--bg-papyrus);
+      color: var(--text-parchment);
+      overscroll-behavior-y: contain;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(229, 183, 84, 0.22), transparent 55%),
+        radial-gradient(circle at 12% 85%, rgba(248, 238, 216, 0.06), transparent 45%),
+        radial-gradient(circle at 88% 78%, rgba(229, 183, 84, 0.08), transparent 45%),
+        repeating-linear-gradient(12deg, rgba(248, 238, 216, 0.025) 0px, rgba(248, 238, 216, 0.025) 1px, transparent 1px, transparent 11px),
+        repeating-linear-gradient(-78deg, rgba(229, 183, 84, 0.022) 0px, rgba(229, 183, 84, 0.022) 1px, transparent 1px, transparent 17px);
+    }
+
+    .trattoria-shell {
+      background: linear-gradient(180deg, rgba(36, 22, 12, 0.97) 0%, rgba(21, 13, 7, 0.99) 100%);
+      border-left: 2px solid var(--gold-soft);
+      border-right: 2px solid var(--gold-soft);
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .trattoria-card {
+      background:
+        radial-gradient(circle at top left, rgba(248, 238, 216, 0.05), transparent 60%),
+        linear-gradient(180deg, rgba(56, 35, 19, 0.96) 0%, rgba(34, 20, 11, 0.98) 100%);
+      border: 1px solid var(--gold-soft);
+      box-shadow: inset 0 0 0 1px rgba(248, 238, 216, 0.1), 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .trattoria-inset {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+    }
+
+    /* Faixa tricolor italiana discreta de cantina */
+    .trattoria-divider {
+      height: 3px;
+      background: linear-gradient(90deg, #2f6b3c 0%, #2f6b3c 33.3%, #f8eed8 33.3%, #f8eed8 66.6%, #9b2424 66.6%, #9b2424 100%);
+      opacity: 0.9;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.16s ease-out forwards;
+    }
+
+    /* Etiquetas tradicionais e legíveis de categoria */
+    .trad-badge-tradicional {
+      color: #d6f3ff;
+      background-color: rgba(21, 94, 117, 0.48);
+      border: 1px solid rgba(125, 211, 252, 0.6);
+      font-size: 0.75rem;
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    .trad-badge-especial {
+      color: #fae1ff;
+      background-color: rgba(112, 26, 117, 0.48);
+      border: 1px solid rgba(232, 121, 249, 0.6);
+      font-size: 0.75rem;
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    .trad-badge-premium {
+      color: #fff0b8;
+      background-color: rgba(120, 53, 15, 0.55);
+      border: 1px solid rgba(251, 191, 36, 0.68);
+      font-size: 0.75rem;
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    .trad-badge-doce {
+      color: #ffe0e6;
+      background-color: rgba(136, 19, 55, 0.52);
+      border: 1px solid rgba(251, 113, 133, 0.65);
+      font-size: 0.75rem;
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      font-family: 'Cinzel', Georgia, serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col w-full max-w-md mx-auto trattoria-shell shadow-2xl">
+
+  <!-- CABEÇALHO FIXO COM PIZZAIOLO E AS 5 OPÇÕES DE NAVEGAÇÃO -->
+  <header class="sticky top-0 z-30 bg-[#1a0e08]/95 backdrop-blur-md border-b border-[rgba(229,183,84,0.42)] px-3.5 pt-2.5 pb-2">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Ilustração de pizzaiolo sorrindo segurando pizza -->
+        <div class="w-11 h-11 rounded-xl bg-[#2e1b10] border border-[#e5b754]/70 flex items-center justify-center shrink-0 overflow-hidden shadow">
+          <svg viewBox="0 0 80 80" class="w-10 h-10" aria-label="Pizzaiolo sorrindo com pizza">
+            <path d="M22 25 C16 20, 18 10, 28 11 C31 5, 49 5, 52 11 C62 10, 64 20, 58 25 Z" fill="#f8eed8" stroke="#3b2314" stroke-width="2.2"/>
+            <rect x="24" y="24" width="32" height="7" rx="2" fill="#ebd8b3" stroke="#3b2314" stroke-width="2"/>
+            <ellipse cx="40" cy="40" rx="14" ry="13" fill="#f2c49b" stroke="#3b2314" stroke-width="2.2"/>
+            <path d="M32 44 Q36 41 40 44 Q44 41 48 44 Q44 47 40 45 Q36 47 32 44 Z" fill="#4a2c18"/>
+            <circle cx="35" cy="38" r="1.7" fill="#23140b"/>
+            <circle cx="45" cy="38" r="1.7" fill="#23140b"/>
+            <path d="M35 47 Q40 52 45 47" fill="none" stroke="#8f2424" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M24 74 L27 54 L53 54 L56 74 Z" fill="#f8eed8" stroke="#3b2314" stroke-width="2.2"/>
+            <path d="M32 54 L34 74 M48 54 L46 74" stroke="#2f6b3c" stroke-width="2.2"/>
+            <circle cx="56" cy="57" r="13" fill="#e5a84b" stroke="#3b2314" stroke-width="2"/>
+            <circle cx="56" cy="57" r="9.5" fill="#d94e32"/>
+            <circle cx="53" cy="54" r="2" fill="#9b2424"/>
+            <circle cx="59" cy="56" r="2" fill="#9b2424"/>
+            <circle cx="55" cy="61" r="2" fill="#9b2424"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-trattoria text-sm font-extrabold tracking-wider text-[#f8eed8] truncate">DON'S PIZZARIA</h1>
+          <p class="font-italiano italic text-sm text-[#e5b754] leading-tight truncate">Cantina Italiana • Mesas 1 a 15</p>
+        </div>
+      </div>
+
+      <button type="button" onclick="switchTab('comandas')"
+        class="relative px-2.5 py-2 rounded-xl trattoria-inset hover:border-[#e5b754] text-xs font-bold text-[#f8eed8] transition flex items-center gap-1.5 shrink-0">
+        <span>📋</span>
+        <span>Comandas</span>
+        <span id="pending-badge" class="hidden px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-400 text-black">0</span>
+      </button>
+    </div>
+
+    <div class="trattoria-divider my-2 rounded-full"></div>
+
+    <!-- 5 OPÇÕES: DEFINIÇÕES | FESTIVAL | LANÇAMENTOS (MEIO) | COMBO | CARDÁPIO -->
+    <nav class="grid grid-cols-5 gap-1 bg-[#140b06] p-1 rounded-xl border border-[rgba(229,183,84,0.3)]">
+      <button type="button" id="tab-btn-definicoes" onclick="switchTab('definicoes')"
+        class="py-1.5 px-0.5 rounded-lg text-[10px] font-semibold text-[#d8c29d] hover:text-white transition flex flex-col items-center gap-0.5">
+        <span class="text-sm leading-none">🛠️</span>
+        <span class="truncate w-full text-center">Definições</span>
+      </button>
+
+      <button type="button" id="tab-btn-festival" onclick="switchTab('festival')"
+        class="py-1.5 px-0.5 rounded-lg text-[10px] font-semibold text-[#d8c29d] hover:text-white transition flex flex-col items-center gap-0.5">
+        <span class="text-sm leading-none">🎉</span>
+        <span class="truncate w-full text-center">Festival</span>
+      </button>
+
+      <button type="button" id="tab-btn-lancamentos" onclick="switchTab('lancamentos')"
+        class="py-1.5 px-0.5 rounded-lg text-[10px] font-extrabold bg-emerald-700 text-white shadow transition flex flex-col items-center gap-0.5">
+        <span class="text-sm leading-none">📝</span>
+        <span class="truncate w-full text-center">Lançamentos</span>
+      </button>
+
+      <button type="button" id="tab-btn-combo" onclick="switchTab('combo')"
+        class="py-1.5 px-0.5 rounded-lg text-[10px] font-semibold text-[#d8c29d] hover:text-white transition flex flex-col items-center gap-0.5">
+        <span class="text-sm leading-none">🎁</span>
+        <span class="truncate w-full text-center">Combo</span>
+      </button>
+
+      <button type="button" id="tab-btn-cardapio" onclick="switchTab('cardapio')"
+        class="py-1.5 px-0.5 rounded-lg text-[10px] font-semibold text-[#d8c29d] hover:text-white transition flex flex-col items-center gap-0.5">
+        <span class="text-sm leading-none">📖</span>
+        <span class="truncate w-full text-center">Cardápio</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- AVISOS / TOASTS -->
+  <div id="toast-container" class="fixed top-28 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 px-4 pt-4 pb-24 space-y-5">
+
+    <!-- ===================================================================== -->
+    <!-- ABA CENTRAL: LANÇAMENTOS (PIZZAS + LINHA DIVISÓRIA + BEBIDAS + TOTAL) -->
+    <!-- ===================================================================== -->
+    <section id="tab-lancamentos" class="space-y-5 animate-pop">
+
+      <!-- 1. MESA (1 A 15) E CONTA ÚNICA / CONTAS SEPARADAS (1 A 8) -->
+      <div class="trattoria-card rounded-2xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754]">1. Mesa &amp; Conta</span>
+          <span id="selected-table-preview" class="text-xs font-extrabold text-white bg-emerald-700/40 border border-emerald-500/50 px-2.5 py-1 rounded-lg">
+            Mesa 01 • Conta Única
+          </span>
+        </div>
+
+        <div>
+          <label class="block text-xs text-[#d8c29d] mb-1.5">Número da Mesa (1 a 15)</label>
+          <div class="flex items-center gap-2 mb-2">
+            <input type="number" id="table-number-input" min="1" max="15" value="1" oninput="syncTableFromInput(this.value)"
+              class="w-20 trattoria-inset focus:border-[#e5b754] rounded-xl px-2 py-2 text-center text-base font-bold text-white outline-none" />
+            <div class="flex-1 grid grid-cols-5 gap-1.5" id="quick-tables-row-1"></div>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5" id="quick-tables-row-2"></div>
+          <div class="grid grid-cols-5 gap-1.5 mt-1.5" id="quick-tables-row-3"></div>
+        </div>
+
+        <div class="pt-2.5 border-t border-[rgba(229,183,84,0.25)] space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label class="block text-xs font-semibold text-[#f8eed8]">Divisão da Conta</label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btn-conta-unica" onclick="setBillingMode('unica')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-700 text-white border border-emerald-400">
+                Conta Única (Sem Separar)
+              </button>
+              <button type="button" id="btn-contas-separadas" onclick="setBillingMode('separadas')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold trattoria-inset text-[#d8c29d]">
+                Separadas (1–8)
+              </button>
+            </div>
+          </div>
+
+          <div id="separate-accounts-panel" class="hidden space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-[#d8c29d]">Escolha ou renomeie (ex: Douglas, Manoel, Carlos, Ricardo):</span>
+              <button type="button" onclick="toggleRenameAccountBox()" class="text-xs font-bold text-[#e5b754] hover:underline shrink-0">
+                ✏️ Renomear
+              </button>
+            </div>
+
+            <div id="separate-accounts-grid" class="grid grid-cols-4 gap-1.5"></div>
+
+            <div id="rename-account-box" class="hidden trattoria-inset border-[#e5b754] rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span id="rename-account-label" class="text-xs font-bold text-[#e5b754]">Nome da Conta 1</span>
+                <button type="button" onclick="resetSingleAccountName()" class="text-[11px] text-[#d8c29d] underline">Restaurar padrão</button>
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="rename-account-input" oninput="applyAccountRename(this.value)" placeholder="Ex: Douglas"
+                  class="flex-1 bg-[#1e120b] border border-[rgba(229,183,84,0.3)] rounded-xl px-3 py-2 text-xs text-white outline-none" />
+                <button type="button" onclick="toggleRenameAccountBox()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">
+                  OK
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. PIZZAS -->
+      <div class="trattoria-card rounded-2xl p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754]">2. Pizzas</span>
+          <span id="division-rule-hint" class="text-xs font-bold text-amber-200 bg-amber-500/15 px-2.5 py-0.5 rounded-md border border-amber-400/35">
+            1 sabor (se pedir pizza)
+          </span>
+        </div>
+
+        <div>
+          <label class="block text-xs text-[#d8c29d] mb-1.5">Tamanho</label>
+          <div id="sizes-container" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-[#d8c29d] mb-1.5">Quantidade de Sabores</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="mode-inteira-btn" onclick="setDivisionMode('inteira')"
+              class="py-2.5 px-3 rounded-xl border text-left transition flex flex-col gap-0.5 bg-emerald-700/35 border-emerald-500 text-white">
+              <span class="text-xs font-extrabold">🍕 Inteira (1 Sabor)</span>
+              <span class="text-[11px] text-emerald-200/85">Bloqueia 2º sabor</span>
+            </button>
+            <button type="button" id="mode-meia-btn" onclick="setDivisionMode('meia')"
+              class="py-2.5 px-3 rounded-xl border text-left transition flex flex-col gap-0.5 trattoria-inset text-[#d8c29d]">
+              <span class="text-xs font-extrabold">🌗 Meio a Meio (2 Sabores)</span>
+              <span class="text-[11px] text-[#d8c29d]/80">Exige 2 sabores</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-3 pt-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#f8eed8]">Sabores Disponíveis</span>
+            <span id="selected-flavors-counter" class="text-xs font-bold text-[#e5b754]">0/1 sabor(es)</span>
+          </div>
+
+          <div id="selected-flavors-slots" class="grid grid-cols-1 gap-2"></div>
+
+          <div class="relative">
+            <input type="text" id="flavor-search-input" oninput="renderFlavorButtons()" placeholder="Buscar sabor ou ingrediente..."
+              class="w-full trattoria-inset focus:border-[#e5b754] rounded-xl pl-3.5 pr-9 py-2.5 text-sm text-white placeholder-[#9f8969] outline-none" />
+            <button type="button" onclick="clearFlavorSearch()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#d8c29d] hover:text-white text-xs px-1.5 py-1">
+              ✕
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="flavor-category-filters">
+            <button type="button" data-cat="todas" onclick="setFlavorFilter('todas')"
+              class="cat-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#f8eed8] text-[#24150c]">
+              TODAS
+            </button>
+            <button type="button" data-cat="tradicional" onclick="setFlavorFilter('tradicional')"
+              class="cat-filter-btn shrink-0 px-2.5 py-1.5 rounded-lg trad-badge-tradicional">
+              TRADICIONAL
+            </button>
+            <button type="button" data-cat="especial" onclick="setFlavorFilter('especial')"
+              class="cat-filter-btn shrink-0 px-2.5 py-1.5 rounded-lg trad-badge-especial">
+              ESPECIAL
+            </button>
+            <button type="button" data-cat="premium" onclick="setFlavorFilter('premium')"
+              class="cat-filter-btn shrink-0 px-2.5 py-1.5 rounded-lg trad-badge-premium">
+              PREMIUM
+            </button>
+            <button type="button" data-cat="doce" onclick="setFlavorFilter('doce')"
+              class="cat-filter-btn shrink-0 px-2.5 py-1.5 rounded-lg trad-badge-doce">
+              DOCE
+            </button>
+          </div>
+
+          <div id="flavors-grid" class="grid grid-cols-1 gap-2 max-h-80 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <div class="pt-1">
+          <label class="block text-xs text-[#d8c29d] mb-1.5">Borda Recheada</label>
+          <div id="borders-container" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- LINHA DIVISÓRIA SEPARANDO PIZZAS E BEBIDAS EM LANÇAMENTOS -->
+      <div class="py-1 flex items-center gap-3">
+        <div class="flex-1 trattoria-divider rounded-full"></div>
+        <span class="font-trattoria text-[11px] font-bold uppercase tracking-widest text-[#e5b754]">Bebidas</span>
+        <div class="flex-1 trattoria-divider rounded-full"></div>
+      </div>
+
+      <!-- 3. BEBIDAS DENTRO DE LANÇAMENTOS -->
+      <div class="trattoria-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754]">3. Bebidas</span>
+          <span id="selected-drinks-count" class="text-xs font-bold text-emerald-300">0 selecionada(s)</span>
+        </div>
+
+        <div id="selected-drinks-summary" class="trattoria-inset rounded-xl p-2.5 text-xs text-[#d8c29d]">
+          Nenhuma bebida selecionada.
+        </div>
+
+        <div id="lancamentos-drinks-list" class="space-y-2 max-h-64 overflow-y-auto pr-0.5"></div>
+      </div>
+
+      <!-- 4. OBSERVAÇÕES, DESCRIÇÃO TOTAL E CONFIRMAÇÃO OBRIGATÓRIA -->
+      <div class="trattoria-card border-2 border-[#e5b754]/65 rounded-2xl p-4 space-y-3.5 shadow-lg">
+        <div>
+          <label class="block text-xs font-bold text-[#e5b754] mb-1.5">Observações Gerais / Cozinha</label>
+          <input type="text" id="order-notes-input" oninput="updateLiveSummary()" placeholder="Ex: sem cebola, bem passada, entregar junto..."
+            class="w-full trattoria-inset focus:border-[#e5b754] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#9f8969] outline-none" />
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-[rgba(229,183,84,0.25)]">
+          <span class="font-trattoria text-xs font-extrabold uppercase tracking-wider text-[#f8eed8]">Descrição Total do Pedido</span>
+          <span id="item-estimated-price" class="text-xs font-bold text-[#e5b754]"></span>
+        </div>
+
+        <div id="verbal-check-box" class="trattoria-inset rounded-xl p-3 text-xs text-[#f8eed8] leading-relaxed space-y-1.5">
+          Selecione uma pizza e/ou bebida para ver a descrição total.
+        </div>
+
+        <label class="flex items-start gap-3 p-3 rounded-xl bg-amber-500/10 border border-amber-400/45 cursor-pointer">
+          <input type="checkbox" id="verbal-confirmed-checkbox" onchange="updateSaveButtonLockState()"
+            class="mt-0.5 w-5 h-5 rounded accent-emerald-500 cursor-pointer shrink-0" />
+          <span class="text-xs font-bold text-amber-100 leading-snug">
+            Perguntei ao cliente e confirmei que o pedido está certo (obrigatório para lançar na comanda).
+          </span>
+        </label>
+
+        <button type="button" id="save-order-btn" onclick="saveOrderItem()"
+          class="w-full py-4 rounded-xl bg-[#261811] border border-[#422c1f] text-[#9c886c] font-bold text-sm transition flex items-center justify-center gap-2 cursor-not-allowed">
+          <span id="save-btn-label">Lançar na Comanda</span>
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA ESQUERDA 1: DEFINIÇÕES (ADMINISTRADOR)                          -->
+    <!-- ===================================================================== -->
+    <section id="tab-definicoes" class="hidden space-y-4 animate-pop">
+      <div class="trattoria-card rounded-2xl p-4 space-y-2">
+        <span class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754]">🛠️ Definições do Administrador</span>
+        <p class="text-xs text-[#d8c29d] leading-relaxed">
+          Ajustes gerais da comanda, nomes das contas separadas e dados salvos neste aparelho.
+        </p>
+      </div>
+
+      <div class="trattoria-card rounded-2xl p-4 space-y-3">
+        <div class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754]">Contas Separadas (1 a 8)</div>
+        <div id="admin-accounts-editor" class="grid grid-cols-2 gap-2"></div>
+        <button type="button" onclick="resetAllAccountsDefault()"
+          class="w-full py-2.5 rounded-xl trattoria-inset hover:border-[#e5b754] text-xs font-bold text-[#f8eed8] transition">
+          Restaurar nomes padrão (Conta 1 a Conta 8)
+        </button>
+      </div>
+
+      <div class="trattoria-card rounded-2xl p-4 space-y-2.5">
+        <div class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754]">Manutenção &amp; Dados</div>
+        <button type="button" onclick="confirmResetMenu()"
+          class="w-full py-2.5 rounded-xl bg-amber-600/25 border border-amber-400/45 text-amber-200 text-xs font-bold transition">
+          Restaurar sabores e bebidas padrão
+        </button>
+        <button type="button" onclick="confirmClearAllOrders()"
+          class="w-full py-2.5 rounded-xl bg-rose-800/35 border border-rose-500/45 text-rose-200 text-xs font-bold transition">
+          Zerar todas as comandas das mesas (1 a 15)
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA ESQUERDA 2: FESTIVAL (DEIXADA EM BRANCO CONFORME SOLICITADO)     -->
+    <!-- ===================================================================== -->
+    <section id="tab-festival" class="hidden min-h-[60vh]"></section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA DIREITA 1: COMBO (MESAS 1–15, TROCAS, SABORES EXPANSÍVEIS, BORDA) -->
+    <!-- ===================================================================== -->
+    <section id="tab-combo" class="hidden space-y-4 animate-pop">
+      <div class="trattoria-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754]">🎁 Combos da Casa</span>
+          <span id="combo-table-badge" class="text-xs font-extrabold text-white bg-emerald-700/45 border border-emerald-500/50 px-2.5 py-0.5 rounded-lg">
+            Mesa 01
+          </span>
+        </div>
+
+        <div>
+          <label class="block text-xs text-[#d8c29d] mb-1.5">Escolha a Mesa (1 a 15)</label>
+          <div id="combo-tables-grid" class="grid grid-cols-5 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- SELETOR DO COMBO -->
+      <div class="trattoria-card rounded-2xl p-4 space-y-2.5">
+        <label class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754] block">Escolha o Combo</label>
+        <div id="combo-list-container" class="space-y-2"></div>
+      </div>
+
+      <!-- CONFIGURAÇÃO DINÂMICA DO COMBO SELECIONADO -->
+      <div id="combo-config-panel" class="trattoria-card rounded-2xl p-4 space-y-4">
+        <div id="combo-drinks-section" class="space-y-2.5"></div>
+
+        <div id="combo-pizzas-section" class="space-y-3 pt-2 border-t border-[rgba(229,183,84,0.22)]"></div>
+
+        <div class="pt-2 border-t border-[rgba(229,183,84,0.22)] space-y-2">
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl trattoria-inset cursor-pointer">
+            <span class="text-xs font-bold text-[#f8eed8]">Adicionar borda recheada?</span>
+            <input type="checkbox" id="combo-border-toggle" onchange="toggleComboBorder(this.checked)"
+              class="w-4 h-4 rounded accent-emerald-500 cursor-pointer" />
+          </label>
+          <div id="combo-border-options" class="hidden flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+
+        <div class="pt-2 border-t border-[rgba(229,183,84,0.22)] space-y-1.5">
+          <label class="block text-xs font-bold text-[#e5b754]">Observações / Alterações</label>
+          <input type="text" id="combo-notes-input" oninput="updateComboSummary()" placeholder="Ex: sem cebola, bem passada..."
+            class="w-full trattoria-inset focus:border-[#e5b754] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#9f8969] outline-none" />
+        </div>
+
+        <div class="pt-2 border-t border-[rgba(229,183,84,0.22)] space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-trattoria text-xs font-extrabold uppercase tracking-wider text-[#f8eed8]">Descrição Total do Combo</span>
+            <span id="combo-total-price" class="text-xs font-bold text-[#e5b754]"></span>
+          </div>
+
+          <div id="combo-summary-box" class="trattoria-inset rounded-xl p-3 text-xs text-[#f8eed8] space-y-1"></div>
+
+          <label class="flex items-start gap-3 p-3 rounded-xl bg-amber-500/10 border border-amber-400/45 cursor-pointer">
+            <input type="checkbox" id="combo-confirmed-checkbox" onchange="updateComboSaveState()"
+              class="mt-0.5 w-5 h-5 rounded accent-emerald-500 cursor-pointer shrink-0" />
+            <span class="text-xs font-bold text-amber-100 leading-snug">
+              Perguntei ao cliente e confirmei que o pedido está certo (obrigatório para lançar na comanda).
+            </span>
+          </label>
+
+          <button type="button" id="combo-save-btn" onclick="saveComboOrder()"
+            class="w-full py-4 rounded-xl bg-[#261811] border border-[#422c1f] text-[#9c886c] font-bold text-sm transition cursor-not-allowed">
+            <span id="combo-save-btn-label">Lançar Combo na Comanda</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA DIREITA 2: CARDÁPIO (ADICIONAR E ATIVAR/DESATIVAR PIZZAS/BEBIDAS) -->
+    <!-- ===================================================================== -->
+    <section id="tab-cardapio" class="hidden space-y-5 animate-pop">
+      <div class="trattoria-card rounded-2xl p-4 space-y-2">
+        <span class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754]">📖 Cardápio Completo</span>
+        <p class="text-xs text-[#d8c29d] leading-relaxed">
+          Aqui você adiciona novos sabores ou bebidas e ativa/desativa itens para Lançamentos e Combos.
+        </p>
+      </div>
+
+      <!-- ADICIONAR NOVO SABOR -->
+      <div class="trattoria-card rounded-2xl p-4 space-y-3">
+        <div class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754]">+ Adicionar Novo Sabor de Pizza</div>
+        <input type="text" id="menu-new-flavor-name" placeholder="Nome do sabor (ex: Frango com Catupiry)"
+          class="w-full trattoria-inset rounded-xl px-3 py-2 text-xs text-white placeholder-[#9f8969] outline-none" />
+        <input type="text" id="menu-new-flavor-ing" placeholder="Ingredientes (ex: molho de tomate, mussarela, frango e catupiry)"
+          class="w-full trattoria-inset rounded-xl px-3 py-2 text-xs text-white placeholder-[#9f8969] outline-none" />
+        <select id="menu-new-flavor-cat" class="w-full trattoria-inset rounded-xl px-3 py-2 text-xs text-white outline-none">
+          <option value="tradicional">Tradicional</option>
+          <option value="especial">Especial</option>
+          <option value="premium">Premium</option>
+          <option value="doce">Doce</option>
+        </select>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" id="menu-new-flavor-m" step="0.10" placeholder="Ref. Média (ex: 45.90)"
+            class="trattoria-inset rounded-xl px-3 py-2 text-xs text-white placeholder-[#9f8969] outline-none" />
+          <input type="number" id="menu-new-flavor-g" step="0.10" placeholder="Ref. Grande (ex: 69.90)"
+            class="trattoria-inset rounded-xl px-3 py-2 text-xs text-white placeholder-[#9f8969] outline-none" />
+        </div>
+        <button type="button" onclick="addFlavorFromCardapio()"
+          class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition">
+          Salvar Novo Sabor no Cardápio
+        </button>
+      </div>
+
+      <!-- ADICIONAR NOVA BEBIDA -->
+      <div class="trattoria-card rounded-2xl p-4 space-y-3">
+        <div class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754]">+ Adicionar Nova Bebida</div>
+        <input type="text" id="menu-new-drink-name" placeholder="Nome da bebida (ex: Coca-Cola 1L)"
+          class="w-full trattoria-inset rounded-xl px-3 py-2 text-xs text-white placeholder-[#9f8969] outline-none" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="menu-new-drink-cat" class="trattoria-inset rounded-xl px-3 py-2 text-xs text-white outline-none">
+            <option value="Refrigerante">Refrigerante</option>
+            <option value="Suco">Suco</option>
+            <option value="Água">Água</option>
+            <option value="Cerveja">Cerveja</option>
+            <option value="Energético">Energético</option>
+          </select>
+          <input type="number" id="menu-new-drink-price" step="0.10" placeholder="Ref. valor (ex: 10.00)"
+            class="trattoria-inset rounded-xl px-3 py-2 text-xs text-white placeholder-[#9f8969] outline-none" />
+        </div>
+        <button type="button" onclick="addDrinkFromCardapio()"
+          class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition">
+          Salvar Nova Bebida no Cardápio
+        </button>
+      </div>
+
+      <!-- GERENCIAR SABORES E BEBIDAS -->
+      <div id="menu-flavors-manager-container" class="space-y-3"></div>
+      <div id="menu-drinks-manager-container" class="space-y-3"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA COMANDAS (DETALHES COMPLETOS POR MESA)                          -->
+    <!-- ===================================================================== -->
+    <section id="tab-comandas" class="hidden space-y-4 animate-pop">
+      <div class="trattoria-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-trattoria text-base font-extrabold text-white">Comandas por Mesa</h2>
+            <p id="comandas-pending-summary" class="text-xs text-[#d8c29d]">Tudo lançado no sistema!</p>
+          </div>
+          <button type="button" onclick="clearLaunchedOrders()"
+            class="px-3 py-2 rounded-xl trattoria-inset hover:border-[#e5b754] text-xs font-bold text-[#f8eed8] transition">
+            Limpar Lançados
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" id="filter-all-btn" onclick="setComandasFilter('all')"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white">
+            Todas
+          </button>
+          <button type="button" id="filter-pending-btn" onclick="setComandasFilter('pending')"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold trattoria-inset text-[#f8eed8]">
+            Pendentes
+          </button>
+        </div>
+      </div>
+
+      <div id="tables-orders-container" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO (SEM alert/confirm) -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="trattoria-card max-w-sm w-full rounded-2xl p-5 space-y-4 animate-pop">
+      <h3 id="modal-title" class="font-trattoria text-base font-extrabold text-white">Confirmar</h3>
+      <p id="modal-message" class="text-xs text-[#d8c29d] leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()"
+          class="px-4 py-2 rounded-xl trattoria-inset text-xs font-bold text-[#f8eed8]">
+          Cancelar
+        </button>
+        <button type="button" id="modal-confirm-btn"
+          class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-extrabold">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DADOS PADRÃO E ARMAZENAMENTO LOCAL
+    // =========================================================================
+    const STORAGE_KEYS = {
+      MENU: 'dons_pizzaria_menu_v5',
+      ORDERS: 'dons_pizzaria_orders_v5',
+      ACCOUNTS: 'dons_pizzaria_accounts_v5'
+    };
+
+    const MAX_TABLES = 15;
+    const DEFAULT_ACCOUNTS = [
+      'Conta 1', 'Conta 2', 'Conta 3', 'Conta 4',
+      'Conta 5', 'Conta 6', 'Conta 7', 'Conta 8'
+    ];
+
+    const CATEGORY_LABELS = {
+      tradicional: 'TRADICIONAL',
+      especial: 'ESPECIAL',
+      premium: 'PREMIUM',
+      doce: 'DOCE'
+    };
+
+    const CATEGORY_BADGE_CLASS = {
+      tradicional: 'trad-badge-tradicional',
+      especial: 'trad-badge-especial',
+      premium: 'trad-badge-premium',
+      doce: 'trad-badge-doce'
+    };
+
+    const LATA_OPTIONS = [
+      'Coca-Cola 350ml',
+      'Coca-Cola Zero 350ml',
+      'Fanta Guaraná 350ml',
+      'Fanta Uva 350ml',
+      'Fanta Laranja 350ml',
+      'Sprite 350ml',
+      'Schweppes Tônica 350ml',
+      'Del Valle Lata Uva',
+      'Del Valle Manga',
+      'Del Valle Pêssego'
+    ];
+
+    const COMBOS_CATALOG = [
+      {
+        id: 'cmb_pra_mim',
+        name: "Combo 'Pra Mim Mesmo'",
+        desc: '1 pizza média + 1 refrigerante lata',
+        basePrice: 42.90,
+        drinkRule: 'single_lata',
+        pizzas: [{ label: 'Pizza Média (4 fatias)', sizeKey: 'M', onlySweet: false }]
+      },
+      {
+        id: 'cmb_a_dois',
+        name: "Combo 'A Dois É Melhor'",
+        desc: '1 pizza grande + 2 refrigerantes lata (ou troca por 1 Coca KS)',
+        basePrice: 67.90,
+        drinkRule: 'two_latas_or_ks',
+        pizzas: [{ label: 'Pizza Grande (8 fatias)', sizeKey: 'G', onlySweet: false }]
+      },
+      {
+        id: 'cmb_todo_mundo',
+        name: "Combo 'Todo Mundo Junto'",
+        desc: '2 pizzas grandes + 1 Coca KS (1L)',
+        basePrice: 129.80,
+        drinkRule: 'coca_ks',
+        pizzas: [
+          { label: '1ª Pizza Grande (8 fatias)', sizeKey: 'G', onlySweet: false },
+          { label: '2ª Pizza Grande (8 fatias)', sizeKey: 'G', onlySweet: false }
+        ]
+      },
+      {
+        id: 'cmb_salgado_doce',
+        name: "Combo 'Salgado & Doce'",
+        desc: '1 pizza grande salgada + 1 pizza doce média + 1 Coca KS (1L)',
+        basePrice: 106.80,
+        drinkRule: 'coca_ks',
+        pizzas: [
+          { label: 'Pizza Grande Salgada (8 fatias)', sizeKey: 'G', onlySweet: false },
+          { label: 'Pizza Doce Média (4 fatias)', sizeKey: 'M', onlySweet: true }
+        ]
+      },
+      {
+        id: 'cmb_noite_pizza',
+        name: "Combo 'Noite da Pizza'",
+        desc: '2 pizzas grandes + 1 pizza doce média + 1 Coca KS (1L)',
+        basePrice: 165.80,
+        drinkRule: 'coca_ks',
+        pizzas: [
+          { label: '1ª Pizza Grande (8 fatias)', sizeKey: 'G', onlySweet: false },
+          { label: '2ª Pizza Grande (8 fatias)', sizeKey: 'G', onlySweet: false },
+          { label: 'Pizza Doce Média (4 fatias)', sizeKey: 'M', onlySweet: true }
+        ]
+      }
+    ];
+
+    const DEFAULT_MENU = {
+      sizes: [
+        { id: 'sz_m', code: 'M', name: 'Média (4 fatias)' },
+        { id: 'sz_g', code: 'G', name: 'Grande (8 fatias)' }
+      ],
+      borders: [
+        { id: 'bd_none', name: 'Sem Borda', priceM: 0, priceG: 0 },
+        { id: 'bd_catupiry', name: 'Catupiry', priceM: 13.90, priceG: 16.90 },
+        { id: 'bd_cheddar', name: 'Cheddar', priceM: 13.90, priceG: 16.90 },
+        { id: 'bd_cream', name: 'Cream Cheese', priceM: 13.90, priceG: 16.90 },
+        { id: 'bd_doceleite', name: 'Doce de Leite', priceM: 13.90, priceG: 16.90 },
+        { id: 'bd_chocolate', name: 'Chocolate', priceM: 13.90, priceG: 16.90 }
+      ],
+      flavors: [
+        { id: 'fl_mussarela', name: 'Mussarela', category: 'tradicional', active: true, ingredients: 'Molho de tomate, mussarela e tomate, finalizada com orégano.', priceM: 39.90, priceG: 62.90 },
+        { id: 'fl_calabresa', name: 'Calabresa', category: 'tradicional', active: true, ingredients: 'Molho de tomate, mussarela, calabresa e cebola, finalizada com orégano.', priceM: 39.90, priceG: 62.90 },
+        { id: 'fl_4queijos', name: 'Quatro Queijos', category: 'tradicional', active: true, ingredients: 'Molho de tomate, mussarela, provolone, gorgonzola e catupiry, finalizada com orégano.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_frango_cat', name: 'Frango com Catupiry', category: 'tradicional', active: true, ingredients: 'Molho de tomate, mussarela, frango e catupiry, finalizada com orégano.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_portuguesa', name: 'Portuguesa', category: 'tradicional', active: true, ingredients: 'Molho de tomate, mussarela, presunto, pimentão, ovo, tomate e cebola, finalizada com orégano.', priceM: 39.90, priceG: 62.90 },
+        { id: 'fl_presunto', name: 'Presunto', category: 'tradicional', active: true, ingredients: 'Molho de tomate, mussarela e presunto, finalizada com orégano.', priceM: 39.90, priceG: 62.90 },
+
+        { id: 'fl_bacon', name: 'Bacon', category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela e bacon, finalizada com orégano.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_frango_sup', name: 'Frango Supremo', category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela, frango, milho, bacon e catupiry, finalizada com orégano.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_cal_bacon', name: 'Calabresa com Bacon', category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela, calabresa e bacon, finalizada com orégano.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_alho', name: 'Alho', category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela e alho, finalizada com orégano.', priceM: 39.90, priceG: 62.90 },
+        { id: 'fl_cal_cat', name: 'Calabresa com Catupiry', category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela, calabresa e catupiry, finalizada com orégano.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_cal_sup', name: 'Calabresa Suprema', category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela, calabresa, catupiry e barbecue, finalizada com orégano.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_brocolis', name: 'Brócolis', category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela, brócolis, palmito, cream cheese e alho frito, finalizada com orégano.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_toscana', name: 'Toscana', category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela, carne seca, tomate, cebola roxa e cream cheese, finalizada com orégano.', priceM: 49.90, priceG: 79.90 },
+        { id: 'fl_peperoni', name: 'Peperoni', category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela e peperoni, finalizada com orégano.', priceM: 49.90, priceG: 79.90 },
+        { id: 'fl_bacon_cheddar', name: 'Bacon com Cheddar', category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela, bacon e cheddar, finalizada com orégano.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_dons_casa', name: "Don's Pizzaria (da casa)", category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela, bacon, pernil, milho e tomate, finalizada com orégano.', priceM: 39.90, priceG: 62.90 },
+        { id: 'fl_marguerita', name: 'Marguerita', category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela, tomate cereja e manjericão, finalizada com orégano.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_frango_palmito', name: 'Frango com Palmito', category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela, frango desfiado, palmito e catupiry, finalizada com orégano.', priceM: 49.90, priceG: 79.90 },
+        { id: 'fl_rustica', name: 'Rústica', category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela, palmito, bacon e catupiry, finalizada com orégano.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_frango_cream', name: 'Frango com Cream Cheese', category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela, frango, bacon e cream cheese, finalizada com orégano.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_caipira', name: 'Caipira', category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela, frango desfiado, milho e bacon, finalizada com orégano.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_catuperoni', name: 'Catuperoni', category: 'especial', active: true, ingredients: 'Molho de tomate, mussarela, peperoni e catupiry, finalizada com orégano.', priceM: 49.90, priceG: 84.90 },
+
+        { id: 'fl_pernil_crispy', name: 'Pernil com Cebola Crispy', category: 'premium', active: true, ingredients: 'Molho de tomate, mussarela, pernil desfiado, barbecue e cebola crispy, finalizada com orégano.', priceM: 49.90, priceG: 79.90 },
+        { id: 'fl_bacon_caramelo', name: 'Bacon com Cebola Caramelizada', category: 'premium', active: true, ingredients: 'Molho de tomate, mussarela e cebola caramelizada, finalizada com orégano.', priceM: 49.90, priceG: 79.90 },
+        { id: 'fl_brie_pimenta', name: 'Queijo Brie com Geléia de Pimenta', category: 'premium', active: true, ingredients: 'Molho de tomate, mussarela, queijo brie e geléia de pimenta, finalizada com orégano.', priceM: 49.90, priceG: 79.90 },
+        { id: 'fl_lombinho_abacaxi', name: 'Lombinho com Abacaxi', category: 'premium', active: true, ingredients: 'Molho de tomate, mussarela, lombo canadense e abacaxi, finalizada com orégano.', priceM: 49.90, priceG: 79.90 },
+        { id: 'fl_cebola_gorg', name: 'Cebola Caramelizada com Gorgonzola', category: 'premium', active: true, ingredients: 'Molho de tomate, mussarela, cebola caramelizada e gorgonzola, finalizada com orégano.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_pernil_bbq', name: 'Pernil com Barbecue', category: 'premium', active: true, ingredients: 'Molho de tomate, mussarela, pernil desfiado e barbecue, finalizada com orégano.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_lombinho_cat', name: 'Lombinho com Catupiry', category: 'premium', active: true, ingredients: 'Molho de tomate, mussarela, lombinho canadense e catupiry, finalizada com orégano.', priceM: 49.90, priceG: 74.90 },
+        { id: 'fl_lombinho_bbq', name: 'Lombinho com Barbecue', category: 'premium', active: true, ingredients: 'Molho de tomate, mussarela, lombinho canadense e barbecue, finalizada com orégano.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_costela_poro', name: 'Costela com Alho Poró', category: 'premium', active: true, ingredients: 'Molho de tomate, mussarela, costela desfiada e alho poró, finalizada com orégano.', priceM: 49.90, priceG: 79.90 },
+        { id: 'fl_costela_bbq', name: 'Costela com Barbecue', category: 'premium', active: true, ingredients: 'Molho de tomate, mussarela, costela desfiada, barbecue e alho frito, finalizada com orégano.', priceM: 49.90, priceG: 79.90 },
+        { id: 'fl_carne_seca_cat', name: 'Carne seca com Catupiry', category: 'premium', active: true, ingredients: 'Molho de tomate, mussarela, carne seca e catupiry, finalizada com orégano.', priceM: 49.90, priceG: 89.90 },
+        { id: 'fl_carne_coalho_pimenta', name: 'Carne Seca, Queijo Coalho e Geléia de Pimenta', category: 'premium', active: true, ingredients: 'Molho de tomate, mussarela, carne seca, geléia de pimenta e queijo coalho, finalizada com orégano.', priceM: 49.90, priceG: 84.90 },
+        { id: 'fl_camarao_cat', name: 'Camarão com Catupiry', category: 'premium', active: true, ingredients: 'Molho de tomate, mussarela, camarão e catupiry, finalizada com orégano.', priceM: 49.90, priceG: 84.90 },
+
+        { id: 'fl_nutella_morango', name: 'Nutella com Morango', category: 'doce', active: true, ingredients: 'Pizza com Nutella e morangos.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_banana_nevada', name: 'Banana Nevada', category: 'doce', active: true, ingredients: 'Pizza com mussarela, banana e chocolate branco.', priceM: 49.90, priceG: 69.90 },
+        { id: 'fl_kitkat', name: 'Kit Kat', category: 'doce', active: true, ingredients: 'Pizza com chocolate ao leite e KitKat.', priceM: 39.90, priceG: 62.90 },
+        { id: 'fl_ouro_branco', name: 'Ouro Branco', category: 'doce', active: true, ingredients: 'Pizza com chocolate ao leite e bombom Ouro Branco.', priceM: 39.90, priceG: 62.90 },
+        { id: 'fl_ninho_morango', name: 'Ninho com Morango', category: 'doce', active: true, ingredients: 'Pizza com creme de Ninho e morangos.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_dois_amores', name: 'Dois Amores', category: 'doce', active: true, ingredients: 'Pizza com chocolate ao leite e chocolate branco.', priceM: 39.90, priceG: 62.90 },
+        { id: 'fl_pacoca', name: 'Paçoca', category: 'doce', active: true, ingredients: 'Pizza com doce de leite e paçoquita.', priceM: 39.90, priceG: 62.90 },
+        { id: 'fl_abacaxi_nevado', name: 'Abacaxi Nevado', category: 'doce', active: true, ingredients: 'Pizza com mussarela, abacaxi e chocolate branco.', priceM: 39.90, priceG: 62.90 },
+        { id: 'fl_mm', name: 'M&M', category: 'doce', active: true, ingredients: 'Pizza com chocolate ao leite coberta com M&M.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_oreo', name: 'Oreo', category: 'doce', active: true, ingredients: 'Pizza com chocolate branco e Oreo.', priceM: 39.90, priceG: 62.90 },
+        { id: 'fl_ovomaltine', name: 'Ovomaltine', category: 'doce', active: true, ingredients: 'Pizza com recheio crocante de Ovomaltine e Ovomaltine Rocks.', priceM: 49.90, priceG: 79.90 },
+        { id: 'fl_ninho_avela', name: 'Ninho com Creme de Avelã', category: 'doce', active: true, ingredients: 'Pizza com creme de Leitinho e creme de avelã, finalizada com leite em pó.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_uva_trufada', name: 'Uva Trufada', category: 'doce', active: true, ingredients: 'Pizza com creme de Ninho, uva verde e chocolate ao leite.', priceM: 49.90, priceG: 79.90 },
+        { id: 'fl_pistache', name: 'Pistache', category: 'doce', active: true, ingredients: 'Pizza com creme de pistache e creme de Leitinho.', priceM: 45.90, priceG: 69.90 },
+        { id: 'fl_kinder_bueno', name: 'Kinder Bueno', category: 'doce', active: true, ingredients: 'Pizza com creme de Bueno, pedaços de Kinder Bueno finalizado com chocolate ao leite.', priceM: 49.90, priceG: 79.90 },
+        { id: 'fl_choc_morango', name: 'Chocolate com Morango', category: 'doce', active: true, ingredients: 'Pizza com chocolate ao leite e morangos.', priceM: 45.90, priceG: 69.90 }
+      ],
+      drinks: [
+        { id: 'dr_coca_ks', name: 'Coca KS (1L)', category: 'Refrigerante', active: true, price: 11.00 },
+        { id: 'dr_coca_2l', name: 'Coca-Cola 2L', category: 'Refrigerante', active: true, price: 18.90 },
+        { id: 'dr_coca_350', name: 'Coca-Cola 350ml', category: 'Refrigerante', active: true, price: 8.00 },
+        { id: 'dr_coca_zero_350', name: 'Coca-Cola Zero 350ml', category: 'Refrigerante', active: true, price: 8.00 },
+        { id: 'dr_fanta_guarana_350', name: 'Fanta Guaraná 350ml', category: 'Refrigerante', active: true, price: 8.00 },
+        { id: 'dr_fanta_uva_350', name: 'Fanta Uva 350ml', category: 'Refrigerante', active: true, price: 8.00 },
+        { id: 'dr_fanta_laranja_350', name: 'Fanta Laranja 350ml', category: 'Refrigerante', active: true, price: 8.00 },
+        { id: 'dr_sprite_350', name: 'Sprite 350ml', category: 'Refrigerante', active: true, price: 8.00 },
+        { id: 'dr_schweppes_350', name: 'Schweppes Tônica 350ml', category: 'Refrigerante', active: true, price: 8.00 },
+        { id: 'dr_delvalle_uva', name: 'Del Valle Lata Uva', category: 'Suco', active: true, price: 8.00 },
+        { id: 'dr_delvalle_manga', name: 'Del Valle Manga', category: 'Suco', active: true, price: 8.00 },
+        { id: 'dr_delvalle_pessego', name: 'Del Valle Pêssego', category: 'Suco', active: true, price: 8.00 },
+        { id: 'dr_kapo_uva', name: 'Kapo Uva', category: 'Suco', active: true, price: 5.00 },
+        { id: 'dr_kapo_morango', name: 'Kapo Morango', category: 'Suco', active: true, price: 5.00 },
+        { id: 'dr_sprite_fresh', name: 'Sprite Lemon Fresh', category: 'Refrigerante', active: true, price: 8.00 },
+        { id: 'dr_agua', name: 'Água', category: 'Água', active: true, price: 4.00 },
+        { id: 'dr_agua_gas', name: 'Água com Gás', category: 'Água', active: true, price: 5.00 },
+        { id: 'dr_tnt', name: 'TNT Energy 269ml', category: 'Energético', active: true, price: 10.00 },
+        { id: 'dr_budweiser', name: 'Budweiser Long Neck', category: 'Cerveja', active: true, price: 10.00 },
+        { id: 'dr_corona_zero', name: 'Corona Long Neck Zero', category: 'Cerveja', active: true, price: 12.00 }
+      ]
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatBRL(value) {
+      const num = Number(value || 0);
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colorMap = {
+        success: 'bg-emerald-800 border-emerald-400 text-white',
+        error: 'bg-rose-800 border-rose-400 text-white',
+        warning: 'bg-amber-700 border-amber-300 text-white'
+      };
+      toast.className = `px-4 py-2.5 rounded-xl border text-xs font-bold shadow-xl animate-pop ${colorMap[type] || colorMap.success}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 2400);
+    }
+
+    let pendingModalAction = null;
+    function openModal(title, message, onConfirm) {
+      pendingModalAction = onConfirm;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      confirmBtn.onclick = () => {
+        const fn = pendingModalAction;
+        closeModal();
+        if (typeof fn === 'function') fn();
+      };
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      pendingModalAction = null;
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    function loadMenu() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.MENU);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.flavors) && Array.isArray(parsed.drinks)) {
+            return {
+              sizes: Array.isArray(parsed.sizes) && parsed.sizes.length ? parsed.sizes : DEFAULT_MENU.sizes,
+              borders: Array.isArray(parsed.borders) && parsed.borders.length ? parsed.borders : DEFAULT_MENU.borders,
+              flavors: parsed.flavors.map(f => ({
+                ...f,
+                active: f.active !== false,
+                ingredients: f.ingredients || 'Ingredientes conforme o cardápio da casa.'
+              })),
+              drinks: parsed.drinks.map(d => ({
+                ...d,
+                active: d.active !== false
+              }))
+            };
+          }
+        }
+      } catch (e) {
+        console.error('Erro ao carregar cardápio:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_MENU));
+    }
+
+    function saveMenu() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(menuData));
+      } catch (e) {
+        showToast('Erro ao salvar cardápio.', 'error');
+      }
+    }
+
+    function loadOrders() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.ORDERS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {
+        console.error('Erro ao carregar comandas:', e);
+      }
+      return [];
+    }
+
+    function saveOrders() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(ordersData));
+        updatePendingCounters();
+      } catch (e) {
+        showToast('Erro ao salvar comanda.', 'error');
+      }
+    }
+
+    function loadAccounts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.ACCOUNTS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === 8) {
+            return parsed.map((name, i) => (name && String(name).trim()) || DEFAULT_ACCOUNTS[i]);
+          }
+        }
+      } catch (e) {
+        console.error('Erro ao carregar contas:', e);
+      }
+      return [...DEFAULT_ACCOUNTS];
+    }
+
+    function saveAccounts() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(accountNames));
+      } catch (e) {
+        showToast('Erro ao salvar contas.', 'error');
+      }
+    }
+
+    let menuData = loadMenu();
+    let ordersData = loadOrders();
+    let accountNames = loadAccounts();
+
+    let builderState = {
+      tableNumber: 1,
+      billingMode: 'unica', // 'unica' | 'separadas'
+      accountIndex: 0,
+      sizeId: 'sz_m',
+      divisionMode: 'inteira', // 'inteira' | 'meia'
+      selectedFlavors: [],
+      borderName: 'Sem Borda',
+      selectedDrinks: {}, // { drinkId: qty }
+      flavorFilter: 'todas'
+    };
+
+    let comboState = {
+      selectedComboId: COMBOS_CATALOG[0].id,
+      drinkMode: 'lata', // 'lata' | 'ks'
+      lataChoice1: LATA_OPTIONS[0],
+      lataChoice2: LATA_OPTIONS[1],
+      pizzas: {}, // { idx: { twoFlavors: false, open: true, flavors: [] } }
+      hasBorder: false,
+      borderName: 'Catupiry'
+    };
+
+    let comandasFilter = 'all';
+
+    function resolveFlavorIngredients(flavorObj) {
+      if (!flavorObj) return '';
+      if (flavorObj.ingredients && String(flavorObj.ingredients).trim()) {
+        return String(flavorObj.ingredients).trim();
+      }
+      const def = DEFAULT_MENU.flavors.find(f => f.name.toLowerCase() === String(flavorObj.name || '').toLowerCase());
+      return def ? def.ingredients : 'Ingredientes conforme o cardápio da casa.';
+    }
+
+    // =========================================================================
+    // 2. NAVEGAÇÃO ENTRE AS 5 ABAS E COMANDAS
+    // =========================================================================
+    function switchTab(tabName) {
+      const tabs = ['lancamentos', 'definicoes', 'festival', 'combo', 'cardapio', 'comandas'];
+      tabs.forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        if (sec) {
+          if (t === tabName) sec.classList.remove('hidden');
+          else sec.classList.add('hidden');
+        }
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (btn) {
+          if (t === tabName) {
+            btn.className = 'py-1.5 px-0.5 rounded-lg text-[10px] font-extrabold bg-emerald-700 text-white shadow transition flex flex-col items-center gap-0.5';
+          } else {
+            btn.className = 'py-1.5 px-0.5 rounded-lg text-[10px] font-semibold text-[#d8c29d] hover:text-white transition flex flex-col items-center gap-0.5';
+          }
+        }
+      });
+
+      if (tabName === 'lancamentos') {
+        renderQuickTables();
+        renderSeparateAccounts();
+        renderFlavorButtons();
+        renderLancamentosDrinks();
+        updateLiveSummary();
+      } else if (tabName === 'combo') {
+        renderComboTab();
+      } else if (tabName === 'cardapio') {
+        renderCardapioTab();
+      } else if (tabName === 'definicoes') {
+        renderDefinicoesTab();
+      } else if (tabName === 'comandas') {
+        renderComandas();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 3. MESAS (1 A 15) E CONTAS (ÚNICA OU SEPARADAS 1 A 8)
+    // =========================================================================
+    function getActiveAccountLabel() {
+      if (builderState.billingMode === 'unica') return 'Conta Única';
+      return accountNames[builderState.accountIndex] || DEFAULT_ACCOUNTS[builderState.accountIndex] || 'Conta 1';
+    }
+
+    function updateTablePreviewBadge() {
+      const tNum = Number(builderState.tableNumber) || 1;
+      const pad = tNum < 10 ? `0${tNum}` : `${tNum}`;
+      const badge = document.getElementById('selected-table-preview');
+      if (badge) {
+        badge.textContent = `Mesa ${pad} • ${getActiveAccountLabel()}`;
+      }
+      const comboBadge = document.getElementById('combo-table-badge');
+      if (comboBadge) {
+        comboBadge.textContent = `Mesa ${pad}`;
+      }
+    }
+
+    function selectTableNumber(num) {
+      let n = parseInt(num, 10);
+      if (isNaN(n) || n < 1) n = 1;
+      if (n > MAX_TABLES) n = MAX_TABLES;
+      builderState.tableNumber = n;
+
+      const inp = document.getElementById('table-number-input');
+      if (inp) inp.value = String(n);
+
+      renderQuickTables();
+      renderComboTablesGrid();
+      updateTablePreviewBadge();
+      updateLiveSummary();
+      updateComboSummary();
+    }
+
+    function syncTableFromInput(val) {
+      if (val === '') return;
+      let n = parseInt(val, 10);
+      if (isNaN(n)) return;
+      if (n < 1) n = 1;
+      if (n > MAX_TABLES) n = MAX_TABLES;
+      builderState.tableNumber = n;
+      renderQuickTables();
+      renderComboTablesGrid();
+      updateTablePreviewBadge();
+      updateLiveSummary();
+      updateComboSummary();
+    }
+
+    function renderQuickTables() {
+      const r1 = document.getElementById('quick-tables-row-1');
+      const r2 = document.getElementById('quick-tables-row-2');
+      const r3 = document.getElementById('quick-tables-row-3');
+      if (!r1 || !r2 || !r3) return;
+      r1.innerHTML = '';
+      r2.innerHTML = '';
+      r3.innerHTML = '';
+
+      for (let i = 1; i <= MAX_TABLES; i++) {
+        const active = builderState.tableNumber === i;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = i < 10 ? `0${i}` : `${i}`;
+        btn.className = active
+          ? 'py-1.5 rounded-lg text-xs font-extrabold bg-[#e5b754] text-[#24150c] border border-[#fae09e]'
+          : 'py-1.5 rounded-lg text-xs font-semibold trattoria-inset text-[#f8eed8] hover:border-[#e5b754]';
+        btn.onclick = () => selectTableNumber(i);
+
+        if (i <= 5) r1.appendChild(btn);
+        else if (i <= 10) r2.appendChild(btn);
+        else r3.appendChild(btn);
+      }
+    }
+
+    function renderComboTablesGrid() {
+      const grid = document.getElementById('combo-tables-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      for (let i = 1; i <= MAX_TABLES; i++) {
+        const active = builderState.tableNumber === i;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = i < 10 ? `0${i}` : `${i}`;
+        btn.className = active
+          ? 'py-1.5 rounded-lg text-xs font-extrabold bg-[#e5b754] text-[#24150c] border border-[#fae09e]'
+          : 'py-1.5 rounded-lg text-xs font-semibold trattoria-inset text-[#f8eed8] hover:border-[#e5b754]';
+        btn.onclick = () => selectTableNumber(i);
+        grid.appendChild(btn);
+      }
+    }
+
+    function setBillingMode(mode) {
+      builderState.billingMode = mode === 'separadas' ? 'separadas' : 'unica';
+      const unicaBtn = document.getElementById('btn-conta-unica');
+      const sepBtn = document.getElementById('btn-contas-separadas');
+      const panel = document.getElementById('separate-accounts-panel');
+
+      if (builderState.billingMode === 'unica') {
+        unicaBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-700 text-white border border-emerald-400';
+        sepBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold trattoria-inset text-[#d8c29d]';
+        if (panel) panel.classList.add('hidden');
+      } else {
+        sepBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-700 text-white border border-emerald-400';
+        unicaBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold trattoria-inset text-[#d8c29d]';
+        if (panel) panel.classList.remove('hidden');
+        renderSeparateAccounts();
+      }
+
+      updateTablePreviewBadge();
+      updateLiveSummary();
+    }
+
+    function renderSeparateAccounts() {
+      const grid = document.getElementById('separate-accounts-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      accountNames.forEach((name, idx) => {
+        const active = builderState.accountIndex === idx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = name;
+        btn.className = active
+          ? 'py-1.5 px-2 rounded-lg text-[11px] font-extrabold bg-emerald-700 text-white border border-emerald-400 truncate'
+          : 'py-1.5 px-2 rounded-lg text-[11px] font-semibold trattoria-inset text-[#f8eed8] hover:border-[#e5b754] truncate';
+        btn.onclick = () => {
+          builderState.accountIndex = idx;
+          const lbl = document.getElementById('rename-account-label');
+          const inp = document.getElementById('rename-account-input');
+          if (lbl) lbl.textContent = `Nome da Conta ${idx + 1}`;
+          if (inp) inp.value = accountNames[idx];
+          renderSeparateAccounts();
+          updateTablePreviewBadge();
+          updateLiveSummary();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function toggleRenameAccountBox() {
+      const box = document.getElementById('rename-account-box');
+      if (!box) return;
+      const isHidden = box.classList.contains('hidden');
+      if (isHidden) {
+        box.classList.remove('hidden');
+        document.getElementById('rename-account-label').textContent = `Nome da Conta ${builderState.accountIndex + 1}`;
+        const inp = document.getElementById('rename-account-input');
+        inp.value = accountNames[builderState.accountIndex];
+        inp.focus();
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function applyAccountRename(val) {
+      const trimmed = String(val || '').trim();
+      accountNames[builderState.accountIndex] = trimmed || DEFAULT_ACCOUNTS[builderState.accountIndex];
+      saveAccounts();
+      renderSeparateAccounts();
+      updateTablePreviewBadge();
+      updateLiveSummary();
+    }
+
+    function resetSingleAccountName() {
+      const idx = builderState.accountIndex;
+      accountNames[idx] = DEFAULT_ACCOUNTS[idx];
+      saveAccounts();
+      document.getElementById('rename-account-input').value = DEFAULT_ACCOUNTS[idx];
+      renderSeparateAccounts();
+      updateTablePreviewBadge();
+      updateLiveSummary();
+    }
+
+    // =========================================================================
+    // 4. ABA LANÇAMENTOS (PIZZAS + DIVISÓRIA + BEBIDAS + DESCRIÇÃO TOTAL)
+    // =========================================================================
+    function getSelectedSize() {
+      return menuData.sizes.find(s => s.id === builderState.sizeId) || menuData.sizes[0];
+    }
+
+    function getFlavorCategoryBadgeHtml(cat) {
+      const key = (cat || 'tradicional').toLowerCase();
+      const label = CATEGORY_LABELS[key] || key.toUpperCase();
+      const cls = CATEGORY_BADGE_CLASS[key] || CATEGORY_BADGE_CLASS.tradicional;
+      return `<span class="inline-block px-2 py-0.5 rounded-md ${cls}">${escapeHtml(label)}</span>`;
+    }
+
+    function getActiveFlavors() {
+      return menuData.flavors.filter(f => f.active !== false);
+    }
+
+    function getActiveDrinks() {
+      return menuData.drinks.filter(d => d.active !== false);
+    }
+
+    function renderSizeSelector() {
+      const container = document.getElementById('sizes-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      menuData.sizes.forEach(sz => {
+        const active = builderState.sizeId === sz.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'py-2.5 px-3 rounded-xl border text-left transition bg-emerald-700/35 border-emerald-500 text-white'
+          : 'py-2.5 px-3 rounded-xl border text-left transition trattoria-inset text-[#f8eed8]';
+        btn.innerHTML = `<div class="text-xs font-extrabold">${escapeHtml(sz.code)} — ${escapeHtml(sz.name)}</div>`;
+        btn.onclick = () => {
+          builderState.sizeId = sz.id;
+          renderSizeSelector();
+          renderFlavorButtons();
+          renderBordersSelector();
+          updateLiveSummary();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function setDivisionMode(mode) {
+      builderState.divisionMode = mode === 'meia' ? 'meia' : 'inteira';
+
+      const inteiraBtn = document.getElementById('mode-inteira-btn');
+      const meiaBtn = document.getElementById('mode-meia-btn');
+      const hint = document.getElementById('division-rule-hint');
+
+      if (builderState.divisionMode === 'inteira') {
+        inteiraBtn.className = 'py-2.5 px-3 rounded-xl border text-left transition flex flex-col gap-0.5 bg-emerald-700/35 border-emerald-500 text-white';
+        meiaBtn.className = 'py-2.5 px-3 rounded-xl border text-left transition flex flex-col gap-0.5 trattoria-inset text-[#d8c29d]';
+        hint.textContent = '1 sabor (se pedir pizza)';
+        if (builderState.selectedFlavors.length > 1) {
+          builderState.selectedFlavors = [builderState.selectedFlavors[0]];
+        }
+      } else {
+        meiaBtn.className = 'py-2.5 px-3 rounded-xl border text-left transition flex flex-col gap-0.5 bg-emerald-700/35 border-emerald-500 text-white';
+        inteiraBtn.className = 'py-2.5 px-3 rounded-xl border text-left transition flex flex-col gap-0.5 trattoria-inset text-[#d8c29d]';
+        hint.textContent = '2 sabores (meio a meio)';
+        if (builderState.selectedFlavors.length > 2) {
+          builderState.selectedFlavors = builderState.selectedFlavors.slice(0, 2);
+        }
+      }
+
+      renderSelectedFlavorSlots();
+      renderFlavorButtons();
+      updateLiveSummary();
+    }
+
+    function renderSelectedFlavorSlots() {
+      const slotsContainer = document.getElementById('selected-flavors-slots');
+      const counter = document.getElementById('selected-flavors-counter');
+      if (!slotsContainer || !counter) return;
+
+      const required = builderState.divisionMode === 'inteira' ? 1 : 2;
+      counter.textContent = `${builderState.selectedFlavors.length}/${required} sabor(es)`;
+      slotsContainer.innerHTML = '';
+
+      for (let i = 0; i < required; i++) {
+        const flavorName = builderState.selectedFlavors[i];
+        const flavorObj = flavorName ? menuData.flavors.find(f => f.name === flavorName) : null;
+        const slot = document.createElement('div');
+        slot.className = flavorName
+          ? 'flex items-start justify-between gap-2 px-3 py-2.5 rounded-xl bg-emerald-900/30 border border-emerald-500/45 text-xs'
+          : 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl trattoria-inset border-dashed text-xs text-[#9f8969]';
+
+        const leftInfo = document.createElement('div');
+        leftInfo.className = 'space-y-1';
+        if (flavorObj) {
+          const ingText = resolveFlavorIngredients(flavorObj);
+          leftInfo.innerHTML = `
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-bold text-[#d8c29d]">${required === 2 ? `Metade ${i + 1}:` : 'Sabor:'}</span>
+              <span class="font-extrabold text-white">${escapeHtml(flavorName)}</span>
+            </div>
+            <div class="text-xs text-[#f8eed8]/90 leading-relaxed pt-0.5">${escapeHtml(ingText)}</div>
+            <div class="pt-1">${getFlavorCategoryBadgeHtml(flavorObj.category)}</div>
+          `;
+        } else {
+          leftInfo.innerHTML = `
+            <span class="font-bold text-[#d8c29d]">${required === 2 ? `Metade ${i + 1}:` : 'Sabor:'}</span>
+            <span class="italic ml-1">Toque abaixo para escolher</span>
+          `;
+        }
+        slot.appendChild(leftInfo);
+
+        if (flavorName) {
+          const remBtn = document.createElement('button');
+          remBtn.type = 'button';
+          remBtn.textContent = '✕';
+          remBtn.className = 'text-rose-300 hover:text-rose-200 font-bold px-1.5 shrink-0';
+          remBtn.onclick = () => removeFlavorAtIndex(i);
+          slot.appendChild(remBtn);
+        }
+
+        slotsContainer.appendChild(slot);
+      }
+    }
+
+    function removeFlavorAtIndex(index) {
+      builderState.selectedFlavors.splice(index, 1);
+      renderSelectedFlavorSlots();
+      renderFlavorButtons();
+      updateLiveSummary();
+    }
+
+    function toggleFlavorSelection(flavorName) {
+      const idx = builderState.selectedFlavors.indexOf(flavorName);
+      if (idx !== -1) {
+        builderState.selectedFlavors.splice(idx, 1);
+      } else if (builderState.divisionMode === 'inteira') {
+        builderState.selectedFlavors = [flavorName];
+      } else if (builderState.selectedFlavors.length < 2) {
+        builderState.selectedFlavors.push(flavorName);
+      } else {
+        builderState.selectedFlavors[1] = flavorName;
+      }
+      renderSelectedFlavorSlots();
+      renderFlavorButtons();
+      updateLiveSummary();
+    }
+
+    function setFlavorFilter(cat) {
+      builderState.flavorFilter = cat;
+      document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+        const bCat = btn.getAttribute('data-cat');
+        const isCurrent = bCat === cat;
+        if (bCat === 'todas') {
+          btn.className = isCurrent
+            ? 'cat-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#f8eed8] text-[#24150c]'
+            : 'cat-filter-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold trattoria-inset text-[#d8c29d]';
+        } else {
+          const baseBadge = CATEGORY_BADGE_CLASS[bCat] || '';
+          btn.className = isCurrent
+            ? `cat-filter-btn shrink-0 px-2.5 py-1.5 rounded-lg ${baseBadge} ring-2 ring-[#f8eed8]`
+            : `cat-filter-btn shrink-0 px-2.5 py-1.5 rounded-lg ${baseBadge} opacity-85 hover:opacity-100`;
+        }
+      });
+      renderFlavorButtons();
+    }
+
+    function clearFlavorSearch() {
+      const inp = document.getElementById('flavor-search-input');
+      if (inp) inp.value = '';
+      renderFlavorButtons();
+    }
+
+    function getFlavorPriceForSize(flavor, sizeCode) {
+      return sizeCode === 'G' ? Number(flavor.priceG || flavor.priceM || 0) : Number(flavor.priceM || flavor.priceG || 0);
+    }
+
+    function renderFlavorButtons() {
+      const grid = document.getElementById('flavors-grid');
+      if (!grid) return;
+
+      const query = ((document.getElementById('flavor-search-input') && document.getElementById('flavor-search-input').value) || '').trim().toLowerCase();
+      const activeFlavors = getActiveFlavors();
+
+      const filtered = activeFlavors.filter(fl => {
+        const ing = resolveFlavorIngredients(fl).toLowerCase();
+        const matchesCat = builderState.flavorFilter === 'todas' || fl.category === builderState.flavorFilter;
+        const matchesQuery = !query ||
+          fl.name.toLowerCase().includes(query) ||
+          ing.includes(query) ||
+          (CATEGORY_LABELS[fl.category] || '').toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      grid.innerHTML = '';
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="text-center text-xs text-[#9f8969] py-4">Nenhum sabor ativo encontrado.</div>`;
+        return;
+      }
+
+      filtered.forEach(fl => {
+        const selected = builderState.selectedFlavors.includes(fl.name);
+        const ingText = resolveFlavorIngredients(fl);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = selected
+          ? 'p-3 rounded-xl border text-left transition bg-emerald-900/35 text-white border-emerald-400 shadow space-y-1.5'
+          : 'p-3 rounded-xl border text-left transition trattoria-inset text-[#f8eed8] hover:border-[#e5b754] space-y-1.5';
+
+        btn.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs font-extrabold text-white leading-snug">${escapeHtml(fl.name)}</span>
+            ${selected ? '<span class="text-[11px] font-bold text-emerald-300 shrink-0">✓ Selecionado</span>' : ''}
+          </div>
+          <div class="text-xs text-[#f8eed8]/90 leading-relaxed pt-0.5">${escapeHtml(ingText)}</div>
+          <div class="pt-1">${getFlavorCategoryBadgeHtml(fl.category)}</div>
+        `;
+        btn.onclick = () => toggleFlavorSelection(fl.name);
+        grid.appendChild(btn);
+      });
+    }
+
+    function getBorderPriceForSize(borderObj, sizeCode) {
+      if (!borderObj) return 0;
+      return sizeCode === 'G' ? Number(borderObj.priceG || 0) : Number(borderObj.priceM || 0);
+    }
+
+    function renderBordersSelector() {
+      const container = document.getElementById('borders-container');
+      if (!container) return;
+      const size = getSelectedSize();
+      container.innerHTML = '';
+
+      menuData.borders.forEach(b => {
+        const active = builderState.borderName === b.name;
+        const bPrice = getBorderPriceForSize(b, size.code);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'px-3 py-2 rounded-xl text-xs font-extrabold bg-[#e5b754] text-[#24150c] border border-[#fae09e]'
+          : 'px-3 py-2 rounded-xl text-xs font-semibold trattoria-inset text-[#f8eed8]';
+        btn.textContent = bPrice > 0 ? `${b.name} (${formatBRL(bPrice)})` : b.name;
+        btn.onclick = () => {
+          builderState.borderName = b.name;
+          renderBordersSelector();
+          updateLiveSummary();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function changeDrinkQty(drinkId, delta) {
+      const current = Number(builderState.selectedDrinks[drinkId] || 0);
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete builderState.selectedDrinks[drinkId];
+      } else {
+        builderState.selectedDrinks[drinkId] = next;
+      }
+      renderLancamentosDrinks();
+      updateLiveSummary();
+    }
+
+    function getSelectedDrinksArray() {
+      const result = [];
+      Object.entries(builderState.selectedDrinks).forEach(([drinkId, qty]) => {
+        const n = Number(qty || 0);
+        if (n <= 0) return;
+        const dr = menuData.drinks.find(d => d.id === drinkId && d.active !== false);
+        if (dr) {
+          result.push({
+            id: dr.id,
+            name: dr.name,
+            category: dr.category,
+            price: Number(dr.price || 0),
+            qty: n
+          });
+        }
+      });
+      return result;
+    }
+
+    function renderLancamentosDrinks() {
+      const list = document.getElementById('lancamentos-drinks-list');
+      const countEl = document.getElementById('selected-drinks-count');
+      const sumEl = document.getElementById('selected-drinks-summary');
+      if (!list) return;
+
+      const activeDrinks = getActiveDrinks();
+      const chosenDrinks = getSelectedDrinksArray();
+      const totalQty = chosenDrinks.reduce((acc, d) => acc + d.qty, 0);
+
+      if (countEl) countEl.textContent = `${totalQty} selecionada(s)`;
+      if (sumEl) {
+        sumEl.textContent = chosenDrinks.length === 0
+          ? 'Nenhuma bebida selecionada.'
+          : chosenDrinks.map(d => `${d.qty}x ${d.name}`).join(' • ');
+      }
+
+      list.innerHTML = '';
+      if (activeDrinks.length === 0) {
+        list.innerHTML = `<div class="text-center text-xs text-[#9f8969] py-3">Nenhuma bebida ativa no cardápio.</div>`;
+        return;
+      }
+
+      activeDrinks.forEach(dr => {
+        const qty = Number(builderState.selectedDrinks[dr.id] || 0);
+        const row = document.createElement('div');
+        row.className = qty > 0
+          ? 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-900/30 border border-emerald-500/45'
+          : 'flex items-center justify-between gap-2 p-2.5 rounded-xl trattoria-inset';
+
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">${escapeHtml(dr.name)}</div>
+            <div class="text-[11px] text-[#d8c29d]">${escapeHtml(dr.category)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" class="w-7 h-7 rounded-lg bg-[#2e1b10] border border-[rgba(229,183,84,0.3)] text-white font-bold text-xs">-</button>
+            <span class="w-5 text-center text-xs font-extrabold text-white">${qty}</span>
+            <button type="button" class="w-7 h-7 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs">+</button>
+          </div>
+        `;
+
+        const btns = row.querySelectorAll('button');
+        btns[0].onclick = () => changeDrinkQty(dr.id, -1);
+        btns[1].onclick = () => changeDrinkQty(dr.id, 1);
+        list.appendChild(row);
+      });
+    }
+
+    function calculateBorderOnlyRefPrice() {
+      if (builderState.selectedFlavors.length === 0) return 0;
+      const size = getSelectedSize();
+      const borderObj = menuData.borders.find(b => b.name === builderState.borderName) || menuData.borders[0];
+      return getBorderPriceForSize(borderObj, size.code);
+    }
+
+    function validateLaunchPayload() {
+      const hasAnyFlavor = builderState.selectedFlavors.length > 0;
+      const drinks = getSelectedDrinksArray();
+
+      if (!hasAnyFlavor && drinks.length === 0) {
+        return {
+          ok: false,
+          reason: 'Escolha ao menos um sabor de pizza ou uma bebida'
+        };
+      }
+
+      if (hasAnyFlavor) {
+        const required = builderState.divisionMode === 'inteira' ? 1 : 2;
+        if (builderState.selectedFlavors.length !== required) {
+          return {
+            ok: false,
+            reason: required === 1 ? 'Escolha 1 sabor ou remova o sabor' : 'Meio a meio exige 2 sabores'
+          };
+        }
+      }
+
+      return { ok: true, hasPizza: hasAnyFlavor, drinks };
+    }
+
+    function updateSaveButtonLockState() {
+      const val = validateLaunchPayload();
+      const confirmed = Boolean(document.getElementById('verbal-confirmed-checkbox').checked);
+      const btn = document.getElementById('save-order-btn');
+      const label = document.getElementById('save-btn-label');
+
+      if (val.ok && confirmed) {
+        btn.className = 'w-full py-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-sm shadow-lg active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer';
+        label.textContent = 'Lançar na Comanda';
+      } else {
+        btn.className = 'w-full py-4 rounded-xl bg-[#261811] border border-[#422c1f] text-[#9c886c] font-bold text-sm transition flex items-center justify-center gap-2 cursor-not-allowed';
+        if (!val.ok) {
+          label.textContent = val.reason;
+        } else {
+          label.textContent = 'Marque a confirmação com o cliente para lançar';
+        }
+      }
+    }
+
+    function updateLiveSummary() {
+      const box = document.getElementById('verbal-check-box');
+      const priceEl = document.getElementById('item-estimated-price');
+      if (!box || !priceEl) return;
+
+      const borderPrice = calculateBorderOnlyRefPrice();
+      priceEl.textContent = borderPrice > 0 ? `Borda: ${formatBRL(borderPrice)}` : '';
+
+      const val = validateLaunchPayload();
+      const accountLabel = getActiveAccountLabel();
+      const notes = ((document.getElementById('order-notes-input') && document.getElementById('order-notes-input').value) || '').trim();
+      const notesText = notes ? notes : 'Sem observações';
+
+      if (!val.ok) {
+        box.innerHTML = `
+          <div class="text-xs text-[#d8c29d]">
+            <strong>Mesa ${builderState.tableNumber} • ${escapeHtml(accountLabel)}</strong> — ${escapeHtml(val.reason)}.
+          </div>
+        `;
+        updateSaveButtonLockState();
+        return;
+      }
+
+      const parts = [];
+      if (val.hasPizza) {
+        const size = getSelectedSize();
+        const modeLabel = builderState.divisionMode === 'inteira' ? 'Inteira' : 'Meio a Meio';
+        const flavorBadges = builderState.selectedFlavors.map(name => {
+          const obj = menuData.flavors.find(f => f.name === name);
+          return `<span class="font-bold text-white">${escapeHtml(name)}</span> ${obj ? getFlavorCategoryBadgeHtml(obj.category) : ''}`;
+        }).join(' + ');
+        const borderText = builderState.borderName && builderState.borderName !== 'Sem Borda'
+          ? `Borda ${escapeHtml(builderState.borderName)}`
+          : 'Sem borda';
+        parts.push(`Pizza ${escapeHtml(size.name)} (${modeLabel}): ${flavorBadges} • ${borderText}`);
+      }
+
+      if (val.drinks.length > 0) {
+        const drinksStr = val.drinks.map(d => `${d.qty}x ${escapeHtml(d.name)}`).join(', ');
+        parts.push(`Bebidas: ${drinksStr}`);
+      }
+
+      box.innerHTML = `
+        <div class="text-xs font-bold text-[#e5b754]">Pergunte ao cliente na Mesa ${builderState.tableNumber} (${escapeHtml(accountLabel)}):</div>
+        <div class="text-xs text-white leading-relaxed">${parts.join(' | ')}</div>
+        <div class="pt-1.5 border-t border-[rgba(229,183,84,0.22)] text-[11px] text-[#d8c29d]">
+          <strong>Observações:</strong> <span class="text-[#f8eed8]">${escapeHtml(notesText)}</span>
+        </div>
+      `;
+
+      updateSaveButtonLockState();
+    }
+
+    function saveOrderItem() {
+      const val = validateLaunchPayload();
+      if (!val.ok) {
+        showToast(val.reason, 'error');
+        return;
+      }
+
+      if (!document.getElementById('verbal-confirmed-checkbox').checked) {
+        showToast('Confirme com o cliente antes de lançar na comanda!', 'warning');
+        return;
+      }
+
+      const size = getSelectedSize();
+      const notes = ((document.getElementById('order-notes-input') && document.getElementById('order-notes-input').value) || '').trim();
+      const accountLabel = getActiveAccountLabel();
+      const timeStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+      ordersData.unshift({
+        id: 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        tableNumber: Number(builderState.tableNumber),
+        billingMode: builderState.billingMode,
+        subgroup: accountLabel,
+        hasPizza: val.hasPizza,
+        sizeId: size.id,
+        sizeCode: size.code,
+        divisionMode: builderState.divisionMode,
+        flavors: [...builderState.selectedFlavors],
+        borderName: builderState.borderName,
+        drinks: val.drinks.map(d => ({ ...d })),
+        notes,
+        launched: false,
+        createdAt: timeStr
+      });
+
+      saveOrders();
+      resetBuilderAfterSave();
+      showToast(`Lançado na Mesa ${builderState.tableNumber} (${accountLabel})!`);
+    }
+
+    function resetBuilderAfterSave() {
+      builderState.selectedFlavors = [];
+      builderState.borderName = 'Sem Borda';
+      builderState.selectedDrinks = {};
+      const notesInp = document.getElementById('order-notes-input');
+      if (notesInp) notesInp.value = '';
+      const chk = document.getElementById('verbal-confirmed-checkbox');
+      if (chk) chk.checked = false;
+
+      renderSelectedFlavorSlots();
+      renderFlavorButtons();
+      renderBordersSelector();
+      renderLancamentosDrinks();
+      updateLiveSummary();
+    }
+
+    // =========================================================================
+    // 5. ABA COMBO (MESA 1-15, TROCAS, SABORES EXPANSÍVEIS, BORDA, OBS)
+    // =========================================================================
+    function getSelectedCombo() {
+      return COMBOS_CATALOG.find(c => c.id === comboState.selectedComboId) || COMBOS_CATALOG[0];
+    }
+
+    function ensureComboPizzaSlot(idx) {
+      if (!comboState.pizzas[idx]) {
+        comboState.pizzas[idx] = { twoFlavors: false, open: true, flavors: [] };
+      }
+      return comboState.pizzas[idx];
+    }
+
+    function selectCombo(comboId) {
+      comboState.selectedComboId = comboId;
+      comboState.pizzas = {};
+      const combo = getSelectedCombo();
+      combo.pizzas.forEach((_, idx) => {
+        comboState.pizzas[idx] = { twoFlavors: false, open: idx === 0, flavors: [] };
+      });
+      renderComboTab();
+    }
+
+    function setComboDrinkMode(mode) {
+      comboState.drinkMode = mode === 'ks' ? 'ks' : 'lata';
+      renderComboDrinksSection();
+      updateComboSummary();
+    }
+
+    function toggleComboPizzaOpen(idx) {
+      const slot = ensureComboPizzaSlot(idx);
+      slot.open = !slot.open;
+      renderComboPizzasSection();
+    }
+
+    function toggleComboPizzaTwoFlavors(idx, checked) {
+      const slot = ensureComboPizzaSlot(idx);
+      slot.twoFlavors = Boolean(checked);
+      if (!slot.twoFlavors && slot.flavors.length > 1) {
+        slot.flavors = [slot.flavors[0]];
+      }
+      renderComboPizzasSection();
+      updateComboSummary();
+    }
+
+    function pickComboFlavor(idx, flavorName) {
+      const slot = ensureComboPizzaSlot(idx);
+      const maxFlavors = slot.twoFlavors ? 2 : 1;
+      const existingPos = slot.flavors.indexOf(flavorName);
+
+      if (existingPos !== -1) {
+        slot.flavors.splice(existingPos, 1);
+      } else if (maxFlavors === 1) {
+        slot.flavors = [flavorName];
+      } else if (slot.flavors.length < 2) {
+        slot.flavors.push(flavorName);
+      } else {
+        slot.flavors[1] = flavorName;
+      }
+
+      renderComboPizzasSection();
+      updateComboSummary();
+    }
+
+    function toggleComboBorder(checked) {
+      comboState.hasBorder = Boolean(checked);
+      const opts = document.getElementById('combo-border-options');
+      if (opts) {
+        if (comboState.hasBorder) opts.classList.remove('hidden');
+        else opts.classList.add('hidden');
+      }
+      renderComboBorderOptions();
+      updateComboSummary();
+    }
+
+    function selectComboBorderName(borderName) {
+      comboState.borderName = borderName;
+      renderComboBorderOptions();
+      updateComboSummary();
+    }
+
+    function getComboBorderPrice(combo) {
+      if (!comboState.hasBorder) return 0;
+      const bObj = menuData.borders.find(b => b.name === comboState.borderName);
+      if (!bObj) return 0;
+      const hasGrande = combo.pizzas.some(p => p.sizeKey === 'G');
+      return hasGrande ? Number(bObj.priceG || 0) : Number(bObj.priceM || 0);
+    }
+
+    function isCocaKsActive() {
+      const ks = menuData.drinks.find(d => d.id === 'dr_coca_ks');
+      return ks ? ks.active !== false : true;
+    }
+
+    function getComboDrinksDescription(combo) {
+      if (combo.drinkRule === 'single_lata') {
+        return `1x ${comboState.lataChoice1}`;
+      }
+      if (combo.drinkRule === 'two_latas_or_ks') {
+        if (comboState.drinkMode === 'ks' && isCocaKsActive()) {
+          return '1x Coca KS (1L)';
+        }
+        return `2x Lata: ${comboState.lataChoice1} + ${comboState.lataChoice2}`;
+      }
+      return isCocaKsActive() ? '1x Coca KS (1L)' : '1x Refrigerante 1L';
+    }
+
+    function renderComboTab() {
+      updateTablePreviewBadge();
+      renderComboTablesGrid();
+      const listEl = document.getElementById('combo-list-container');
+      if (!listEl) return;
+
+      listEl.innerHTML = '';
+      COMBOS_CATALOG.forEach(c => {
+        const active = c.id === comboState.selectedComboId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'w-full p-3 rounded-xl border text-left transition bg-emerald-900/35 border-emerald-400 text-white space-y-0.5'
+          : 'w-full p-3 rounded-xl border text-left transition trattoria-inset text-[#f8eed8] hover:border-[#e5b754] space-y-0.5';
+        btn.innerHTML = `
+          <div class="text-xs font-extrabold text-white">${escapeHtml(c.name)}</div>
+          <div class="text-[11px] text-[#d8c29d]">${escapeHtml(c.desc)}</div>
+        `;
+        btn.onclick = () => selectCombo(c.id);
+        listEl.appendChild(btn);
+      });
+
+      const borderChk = document.getElementById('combo-border-toggle');
+      if (borderChk) borderChk.checked = comboState.hasBorder;
+
+      renderComboDrinksSection();
+      renderComboPizzasSection();
+      renderComboBorderOptions();
+      updateComboSummary();
+    }
+
+    function renderComboDrinksSection() {
+      const sec = document.getElementById('combo-drinks-section');
+      if (!sec) return;
+      const combo = getSelectedCombo();
+      const ksActive = isCocaKsActive();
+      const activeLatas = LATA_OPTIONS.filter(lName => {
+        const match = menuData.drinks.find(d => d.name.toLowerCase() === lName.toLowerCase());
+        return match ? match.active !== false : true;
+      });
+      const lataPool = activeLatas.length > 0 ? activeLatas : LATA_OPTIONS;
+
+      if (combo.drinkRule === 'single_lata') {
+        sec.innerHTML = `
+          <div class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754]">Refrigerante Lata</div>
+          <select onchange="comboState.lataChoice1 = this.value; updateComboSummary();"
+            class="w-full trattoria-inset rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+            ${lataPool.map(opt => `<option value="${escapeHtml(opt)}" ${comboState.lataChoice1 === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
+          </select>
+        `;
+        return;
+      }
+
+      if (combo.drinkRule === 'two_latas_or_ks') {
+        if (!ksActive && comboState.drinkMode === 'ks') {
+          comboState.drinkMode = 'lata';
+        }
+        const isLata = comboState.drinkMode === 'lata' || !ksActive;
+        sec.innerHTML = `
+          <div class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754]">Bebida do Combo</div>
+          ${ksActive ? `
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="setComboDrinkMode('lata')"
+                class="py-2 px-2.5 rounded-xl border text-xs font-extrabold transition ${isLata ? 'bg-emerald-700/35 border-emerald-500 text-white' : 'trattoria-inset text-[#d8c29d]'}">
+                2 Refrigerantes Lata
+              </button>
+              <button type="button" onclick="setComboDrinkMode('ks')"
+                class="py-2 px-2.5 rounded-xl border text-xs font-extrabold transition ${!isLata ? 'bg-emerald-700/35 border-emerald-500 text-white' : 'trattoria-inset text-[#d8c29d]'}">
+                1 Coca KS (1L)
+              </button>
+            </div>
+          ` : `
+            <div class="text-xs font-bold text-white trattoria-inset rounded-xl p-2.5">2 Refrigerantes Lata</div>
+          `}
+          ${isLata ? `
+            <div class="pt-2 space-y-2 trattoria-inset rounded-xl p-3">
+              <div class="text-[11px] font-bold text-[#e5b754]">Escolha os 2 refrigerantes lata:</div>
+              <select onchange="comboState.lataChoice1 = this.value; updateComboSummary();"
+                class="w-full bg-[#24150c] border border-[rgba(229,183,84,0.3)] rounded-lg px-2.5 py-2 text-xs text-white outline-none">
+                ${lataPool.map(opt => `<option value="${escapeHtml(opt)}" ${comboState.lataChoice1 === opt ? 'selected' : ''}>1ª Lata: ${escapeHtml(opt)}</option>`).join('')}
+              </select>
+              <select onchange="comboState.lataChoice2 = this.value; updateComboSummary();"
+                class="w-full bg-[#24150c] border border-[rgba(229,183,84,0.3)] rounded-lg px-2.5 py-2 text-xs text-white outline-none">
+                ${lataPool.map(opt => `<option value="${escapeHtml(opt)}" ${comboState.lataChoice2 === opt ? 'selected' : ''}>2ª Lata: ${escapeHtml(opt)}</option>`).join('')}
+              </select>
+            </div>
+          ` : ''}
+        `;
+        return;
+      }
+
+      sec.innerHTML = `
+        <div class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754]">Bebida do Combo</div>
+        <div class="trattoria-inset rounded-xl p-2.5 text-xs font-bold text-white">${ksActive ? '1x Coca KS (1L)' : '1x Refrigerante 1L'}</div>
+      `;
+    }
+
+    function renderComboPizzasSection() {
+      const sec = document.getElementById('combo-pizzas-section');
+      if (!sec) return;
+      const combo = getSelectedCombo();
+      const activeFlavors = getActiveFlavors();
+
+      sec.innerHTML = `<div class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754]">Sabores das Pizzas do Combo</div>`;
+
+      combo.pizzas.forEach((pz, idx) => {
+        const slot = ensureComboPizzaSlot(idx);
+        const needed = slot.twoFlavors ? 2 : 1;
+        const availablePool = pz.onlySweet
+          ? activeFlavors.filter(f => f.category === 'doce')
+          : activeFlavors;
+
+        const block = document.createElement('div');
+        block.className = 'trattoria-inset rounded-xl p-3 space-y-2.5';
+
+        const currentTitle = slot.flavors.length > 0 ? slot.flavors.join(' / ') : 'Selecionar sabor';
+        const arrowIcon = slot.open ? '▾' : '▸';
+
+        block.innerHTML = `
+          <button type="button" onclick="toggleComboPizzaOpen(${idx})"
+            class="w-full flex items-center justify-between gap-2 text-left">
+            <div>
+              <div class="text-xs font-extrabold text-white">${escapeHtml(pz.label)}</div>
+              <div class="text-[11px] text-[#e5b754] font-semibold">${escapeHtml(currentTitle)} (${slot.flavors.length}/${needed})</div>
+            </div>
+            <span class="text-base font-bold text-[#e5b754] px-2">${arrowIcon}</span>
+          </button>
+
+          <label class="flex items-center justify-between gap-2 pt-1.5 border-t border-[rgba(229,183,84,0.16)] cursor-pointer">
+            <span class="text-[11px] font-semibold text-[#d8c29d]">Dividir em 2 sabores (meio a meio)?</span>
+            <input type="checkbox" ${slot.twoFlavors ? 'checked' : ''} onchange="toggleComboPizzaTwoFlavors(${idx}, this.checked)"
+              class="w-4 h-4 rounded accent-emerald-500 cursor-pointer" />
+          </label>
+        `;
+
+        if (slot.open) {
+          const listBox = document.createElement('div');
+          listBox.className = 'space-y-1.5 max-h-52 overflow-y-auto pt-1 pr-0.5';
+
+          availablePool.forEach(fl => {
+            const isPicked = slot.flavors.includes(fl.name);
+            const ing = resolveFlavorIngredients(fl);
+            const itemBtn = document.createElement('button');
+            itemBtn.type = 'button';
+            itemBtn.className = isPicked
+              ? 'w-full p-2.5 rounded-lg border text-left bg-emerald-900/35 border-emerald-400 text-white space-y-0.5'
+              : 'w-full p-2.5 rounded-lg border text-left bg-[#1d110a] border-[rgba(229,183,84,0.2)] text-[#f8eed8] hover:border-[#e5b754] space-y-0.5';
+            itemBtn.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold">${escapeHtml(fl.name)}</span>
+                ${isPicked ? '<span class="text-[10px] font-bold text-emerald-300">✓ Escolhido</span>' : ''}
+              </div>
+              <div class="text-xs text-[#f8eed8]/90 leading-relaxed pt-0.5">${escapeHtml(ing)}</div>
+              <div class="pt-1">${getFlavorCategoryBadgeHtml(fl.category)}</div>
+            `;
+            itemBtn.onclick = () => pickComboFlavor(idx, fl.name);
+            listBox.appendChild(itemBtn);
+          });
+
+          block.appendChild(listBox);
+        }
+
+        sec.appendChild(block);
+      });
+    }
+
+    function renderComboBorderOptions() {
+      const box = document.getElementById('combo-border-options');
+      if (!box) return;
+      const combo = getSelectedCombo();
+      const hasGrande = combo.pizzas.some(p => p.sizeKey === 'G');
+      box.innerHTML = '';
+
+      menuData.borders.filter(b => b.name !== 'Sem Borda').forEach(b => {
+        const active = comboState.borderName === b.name;
+        const val = hasGrande ? Number(b.priceG || 0) : Number(b.priceM || 0);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#e5b754] text-[#24150c]'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold trattoria-inset text-[#f8eed8]';
+        btn.textContent = `${b.name} (${formatBRL(val)})`;
+        btn.onclick = () => selectComboBorderName(b.name);
+        box.appendChild(btn);
+      });
+    }
+
+    function validateComboPayload() {
+      const combo = getSelectedCombo();
+      for (let i = 0; i < combo.pizzas.length; i++) {
+        const slot = ensureComboPizzaSlot(i);
+        const needed = slot.twoFlavors ? 2 : 1;
+        if (slot.flavors.length !== needed) {
+          return {
+            ok: false,
+            reason: `Escolha ${needed} sabor(es) para: ${combo.pizzas[i].label}`
+          };
+        }
+      }
+      return { ok: true };
+    }
+
+    function updateComboSummary() {
+      const combo = getSelectedCombo();
+      const priceEl = document.getElementById('combo-total-price');
+      const box = document.getElementById('combo-summary-box');
+      const borderVal = getComboBorderPrice(combo);
+      if (priceEl) priceEl.textContent = borderVal > 0 ? `Borda: ${formatBRL(borderVal)}` : '';
+      if (!box) return;
+
+      const notes = ((document.getElementById('combo-notes-input') && document.getElementById('combo-notes-input').value) || '').trim();
+
+      const pizzaLines = combo.pizzas.map((pz, idx) => {
+        const slot = ensureComboPizzaSlot(idx);
+        const flavorsStr = slot.flavors.length > 0 ? slot.flavors.join(' / ') : 'Pendente';
+        return `• ${escapeHtml(pz.label)}: <strong class="text-white">${escapeHtml(flavorsStr)}</strong>`;
+      }).join('<br>');
+
+      const borderStr = comboState.hasBorder
+        ? `Borda: <strong class="text-amber-200">${escapeHtml(comboState.borderName)}</strong>`
+        : 'Sem borda extra';
+
+      box.innerHTML = `
+        <div class="text-xs font-bold text-[#e5b754]">Mesa ${builderState.tableNumber} — ${escapeHtml(combo.name)}</div>
+        <div class="text-xs leading-relaxed">${pizzaLines}</div>
+        <div class="text-xs text-emerald-200">• Bebida: <strong class="text-white">${escapeHtml(getComboDrinksDescription(combo))}</strong></div>
+        <div class="text-[11px] text-[#d8c29d]">• ${borderStr} • Obs: <span class="text-[#f8eed8]">${escapeHtml(notes || 'Nenhuma')}</span></div>
+      `;
+
+      updateComboSaveState();
+    }
+
+    function updateComboSaveState() {
+      const val = validateComboPayload();
+      const confirmed = Boolean(document.getElementById('combo-confirmed-checkbox').checked);
+      const btn = document.getElementById('combo-save-btn');
+      const label = document.getElementById('combo-save-btn-label');
+
+      if (val.ok && confirmed) {
+        btn.className = 'w-full py-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-sm shadow-lg transition cursor-pointer';
+        label.textContent = 'Lançar Combo na Comanda';
+      } else {
+        btn.className = 'w-full py-4 rounded-xl bg-[#261811] border border-[#422c1f] text-[#9c886c] font-bold text-sm transition cursor-not-allowed';
+        label.textContent = !val.ok ? val.reason : 'Marque a confirmação com o cliente para lançar';
+      }
+    }
+
+    function saveComboOrder() {
+      const val = validateComboPayload();
+      if (!val.ok) {
+        showToast(val.reason, 'error');
+        return;
+      }
+      if (!document.getElementById('combo-confirmed-checkbox').checked) {
+        showToast('Confirme com o cliente antes de lançar na comanda!', 'warning');
+        return;
+      }
+
+      const combo = getSelectedCombo();
+      const notes = ((document.getElementById('combo-notes-input') && document.getElementById('combo-notes-input').value) || '').trim();
+      const timeStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+      const allComboFlavors = [];
+      const pizzaSummaryParts = combo.pizzas.map((pz, idx) => {
+        const slot = ensureComboPizzaSlot(idx);
+        slot.flavors.forEach(f => allComboFlavors.push(f));
+        return `${pz.label}: ${slot.flavors.join(' / ')}`;
+      });
+
+      const drinkDesc = getComboDrinksDescription(combo);
+      const borderDesc = comboState.hasBorder ? ` | Borda ${comboState.borderName}` : '';
+      const fullComboNote = `[${combo.name}] ${pizzaSummaryParts.join(' ; ')} | ${drinkDesc}${borderDesc}${notes ? ' | Obs: ' + notes : ''}`;
+
+      ordersData.unshift({
+        id: 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        tableNumber: Number(builderState.tableNumber),
+        billingMode: 'unica',
+        subgroup: 'Mesa',
+        hasPizza: true,
+        sizeId: 'sz_g',
+        sizeCode: 'COMBO',
+        divisionMode: 'inteira',
+        flavors: allComboFlavors,
+        borderName: comboState.hasBorder ? comboState.borderName : 'Sem Borda',
+        drinks: [{ id: 'cmb_dr', name: drinkDesc, category: 'Combo', price: 0, qty: 1 }],
+        notes: fullComboNote,
+        launched: false,
+        createdAt: timeStr
+      });
+
+      saveOrders();
+      comboState.pizzas = {};
+      combo.pizzas.forEach((_, idx) => {
+        comboState.pizzas[idx] = { twoFlavors: false, open: idx === 0, flavors: [] };
+      });
+      comboState.hasBorder = false;
+      const notesInp = document.getElementById('combo-notes-input');
+      if (notesInp) notesInp.value = '';
+      const chk = document.getElementById('combo-confirmed-checkbox');
+      if (chk) chk.checked = false;
+
+      renderComboTab();
+      showToast(`Combo lançado na Mesa ${builderState.tableNumber}!`);
+    }
+
+    // =========================================================================
+    // 6. COMANDAS POR MESA
+    // =========================================================================
+    function updatePendingCounters() {
+      const pendingCount = ordersData.filter(o => !o.launched).length;
+      const badge = document.getElementById('pending-badge');
+      const summary = document.getElementById('comandas-pending-summary');
+
+      if (badge) {
+        if (pendingCount > 0) {
+          badge.textContent = pendingCount;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      if (summary) {
+        summary.textContent = pendingCount === 0
+          ? 'Tudo lançado no sistema!'
+          : `${pendingCount} ${pendingCount === 1 ? 'item pendente' : 'itens pendentes'} de lançar`;
+      }
+    }
+
+    function setComandasFilter(filter) {
+      comandasFilter = filter;
+      document.getElementById('filter-all-btn').className = filter === 'all'
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white'
+        : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold trattoria-inset text-[#f8eed8]';
+      document.getElementById('filter-pending-btn').className = filter === 'pending'
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-black'
+        : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold trattoria-inset text-[#f8eed8]';
+      renderComandas();
+    }
+
+    function renderComandas() {
+      const container = document.getElementById('tables-orders-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const visibleOrders = comandasFilter === 'pending'
+        ? ordersData.filter(o => !o.launched)
+        : ordersData;
+
+      if (visibleOrders.length === 0) {
+        container.innerHTML = `
+          <div class="trattoria-card rounded-2xl p-6 text-center space-y-1">
+            <div class="text-sm font-bold text-white">Nenhuma comanda encontrada</div>
+            <div class="text-xs text-[#d8c29d]">Lance pedidos em Lançamentos ou Combo para ver aqui.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const grouped = {};
+      visibleOrders.forEach(item => {
+        const t = item.tableNumber || 1;
+        if (!grouped[t]) grouped[t] = [];
+        grouped[t].push(item);
+      });
+
+      const sortedTables = Object.keys(grouped).sort((a, b) => Number(a) - Number(b));
+
+      sortedTables.forEach(tableNum => {
+        const items = grouped[tableNum];
+        const tablePending = items.filter(i => !i.launched).length;
+
+        const card = document.createElement('div');
+        card.className = 'trattoria-card rounded-2xl overflow-hidden';
+
+        const header = document.createElement('div');
+        header.className = 'px-4 py-3 bg-[#361e12] border-b border-[rgba(229,183,84,0.3)] flex items-center justify-between';
+        header.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="font-trattoria text-sm font-extrabold text-white">Mesa ${Number(tableNum) < 10 ? '0' + tableNum : tableNum}</span>
+            ${tablePending > 0
+              ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-200 border border-amber-400/35">${tablePending} pendente</span>`
+              : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-700/35 text-emerald-200 border border-emerald-500/35">Lançado</span>`
+            }
+          </div>
+        `;
+        card.appendChild(header);
+
+        const itemsList = document.createElement('div');
+        itemsList.className = 'p-3 space-y-2.5';
+
+        items.forEach(item => {
+          const row = document.createElement('div');
+          row.className = item.launched
+            ? 'p-3 rounded-xl bg-[#160e0a] border border-[rgba(229,183,84,0.14)] opacity-75 space-y-2'
+            : 'p-3 rounded-xl trattoria-inset space-y-2';
+
+          let bodyHtml = '';
+
+          if (item.sizeCode === 'COMBO') {
+            bodyHtml += `<div class="text-xs text-white leading-relaxed">${escapeHtml(item.notes || '')}</div>`;
+          } else {
+            if (item.hasPizza && Array.isArray(item.flavors) && item.flavors.length > 0) {
+              const flavorBadges = item.flavors.map(fName => {
+                const fObj = menuData.flavors.find(fl => fl.name === fName);
+                return `<span class="inline-flex items-center gap-1.5 mr-2 mb-1"><strong class="text-white">${escapeHtml(fName)}</strong> ${fObj ? getFlavorCategoryBadgeHtml(fObj.category) : ''}</span>`;
+              }).join('');
+
+              bodyHtml += `
+                <div class="space-y-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded bg-emerald-800/45 text-emerald-200 text-[11px] font-extrabold border border-emerald-500/35">Pizza ${escapeHtml(item.sizeCode || 'M')}</span>
+                    <span class="text-[11px] font-semibold text-[#d8c29d]">${item.divisionMode === 'inteira' ? 'Inteira' : 'Meio a Meio'}</span>
+                  </div>
+                  <div class="text-xs leading-snug">${flavorBadges}</div>
+                  ${item.borderName && item.borderName !== 'Sem Borda' ? `<div class="text-[11px] text-amber-200">Borda: <strong>${escapeHtml(item.borderName)}</strong></div>` : ''}
+                </div>
+              `;
+            }
+
+            if (Array.isArray(item.drinks) && item.drinks.length > 0) {
+              const drinksText = item.drinks.map(d => `${d.qty}x ${escapeHtml(d.name)}`).join(', ');
+              bodyHtml += `
+                <div class="text-xs text-emerald-200 pt-1 ${bodyHtml ? 'border-t border-[rgba(229,183,84,0.14)]' : ''}">
+                  <strong>Bebidas:</strong> <span class="text-white">${drinksText}</span>
+                </div>
+              `;
+            }
+
+            if (item.notes) {
+              bodyHtml += `<div class="text-[11px] text-[#e5b754]">Obs: ${escapeHtml(item.notes)}</div>`;
+            }
+          }
+
+          const topMeta = document.createElement('div');
+          topMeta.className = 'flex items-start justify-between gap-2';
+          topMeta.innerHTML = `
+            <div class="text-[11px] text-[#d8c29d]">
+              Conta: <strong class="text-[#e5b754]">${escapeHtml(item.subgroup || 'Conta Única')}</strong> • ${escapeHtml(item.createdAt || '')}
+            </div>
+          `;
+
+          const launchBtn = document.createElement('button');
+          launchBtn.type = 'button';
+          launchBtn.onclick = () => toggleLaunched(item.id);
+          launchBtn.className = item.launched
+            ? 'shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-800/35 border border-emerald-500/40 text-emerald-200 text-[11px] font-bold'
+            : 'shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-black text-[11px] font-extrabold transition';
+          launchBtn.textContent = item.launched ? '✓ Lançado' : 'Marcar Lançado';
+          topMeta.appendChild(launchBtn);
+
+          row.appendChild(topMeta);
+
+          const detailsBlock = document.createElement('div');
+          detailsBlock.innerHTML = bodyHtml;
+          row.appendChild(detailsBlock);
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center justify-end gap-3 pt-1 border-t border-[rgba(229,183,84,0.16)]';
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = 'Excluir';
+          delBtn.className = 'text-[11px] font-semibold text-rose-300 hover:text-rose-200';
+          delBtn.onclick = () => deleteOrderItem(item.id);
+          actions.appendChild(delBtn);
+
+          row.appendChild(actions);
+          itemsList.appendChild(row);
+        });
+
+        card.appendChild(itemsList);
+        container.appendChild(card);
+      });
+    }
+
+    function toggleLaunched(orderId) {
+      const idx = ordersData.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+      ordersData[idx].launched = !ordersData[idx].launched;
+      saveOrders();
+      renderComandas();
+      showToast(ordersData[idx].launched ? 'Marcado como lançado!' : 'Marcado como pendente.');
+    }
+
+    function deleteOrderItem(orderId) {
+      ordersData = ordersData.filter(o => o.id !== orderId);
+      saveOrders();
+      renderComandas();
+      showToast('Item removido.');
+    }
+
+    function clearLaunchedOrders() {
+      const before = ordersData.length;
+      ordersData = ordersData.filter(o => !o.launched);
+      saveOrders();
+      renderComandas();
+      showToast(before === ordersData.length ? 'Nenhum item lançado para limpar.' : 'Itens lançados removidos.');
+    }
+
+    function confirmClearAllOrders() {
+      if (ordersData.length === 0) {
+        showToast('As comandas já estão vazias.', 'warning');
+        return;
+      }
+      openModal(
+        'Zerar todas as mesas?',
+        'Isso apagará todos os pedidos salvos nas comandas deste aparelho.',
+        () => {
+          ordersData = [];
+          saveOrders();
+          renderComandas();
+          showToast('Todas as mesas foram zeradas.');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 7. ABA CARDÁPIO & DEFINIÇÕES
+    // =========================================================================
+    function addFlavorFromCardapio() {
+      const nameInp = document.getElementById('menu-new-flavor-name');
+      const ingInp = document.getElementById('menu-new-flavor-ing');
+      const catInp = document.getElementById('menu-new-flavor-cat');
+      const mInp = document.getElementById('menu-new-flavor-m');
+      const gInp = document.getElementById('menu-new-flavor-g');
+
+      const name = (nameInp.value || '').trim();
+      if (!name) {
+        showToast('Digite o nome do sabor.', 'error');
+        return;
+      }
+
+      const ingredients = (ingInp.value || '').trim() || 'Ingredientes conforme o cardápio da casa.';
+      const priceM = parseFloat(mInp.value) || 45.90;
+      const priceG = parseFloat(gInp.value) || 69.90;
+
+      menuData.flavors.unshift({
+        id: 'fl_' + Date.now(),
+        name,
+        category: catInp.value,
+        active: true,
+        ingredients,
+        priceM,
+        priceG
+      });
+      saveMenu();
+
+      nameInp.value = '';
+      ingInp.value = '';
+      mInp.value = '';
+      gInp.value = '';
+
+      renderCardapioTab();
+      renderFlavorButtons();
+      showToast(`Sabor "${name}" adicionado ao Cardápio!`);
+    }
+
+    function addDrinkFromCardapio() {
+      const nameInp = document.getElementById('menu-new-drink-name');
+      const catInp = document.getElementById('menu-new-drink-cat');
+      const priceInp = document.getElementById('menu-new-drink-price');
+
+      const name = (nameInp.value || '').trim();
+      if (!name) {
+        showToast('Digite o nome da bebida.', 'error');
+        return;
+      }
+
+      const price = parseFloat(priceInp.value) || 0;
+      menuData.drinks.unshift({
+        id: 'dr_' + Date.now(),
+        name,
+        category: catInp.value,
+        active: true,
+        price
+      });
+      saveMenu();
+
+      nameInp.value = '';
+      priceInp.value = '';
+
+      renderCardapioTab();
+      renderLancamentosDrinks();
+      showToast(`Bebida "${name}" adicionada ao Cardápio!`);
+    }
+
+    function toggleFlavorActive(flavorId) {
+      const fl = menuData.flavors.find(f => f.id === flavorId);
+      if (!fl) return;
+      fl.active = fl.active === false ? true : false;
+
+      if (!fl.active) {
+        builderState.selectedFlavors = builderState.selectedFlavors.filter(n => n !== fl.name);
+        renderSelectedFlavorSlots();
+        updateLiveSummary();
+      }
+
+      saveMenu();
+      renderCardapioTab();
+      renderFlavorButtons();
+      showToast(fl.active ? `"${fl.name}" ativado.` : `"${fl.name}" desativado.`, 'warning');
+    }
+
+    function toggleDrinkActive(drinkId) {
+      const dr = menuData.drinks.find(d => d.id === drinkId);
+      if (!dr) return;
+      dr.active = dr.active === false ? true : false;
+
+      if (!dr.active) {
+        delete builderState.selectedDrinks[dr.id];
+        updateLiveSummary();
+      }
+
+      saveMenu();
+      renderCardapioTab();
+      renderLancamentosDrinks();
+      updateComboSummary();
+      showToast(dr.active ? `"${dr.name}" ativada.` : `"${dr.name}" desativada.`, 'warning');
+    }
+
+    function renderCardapioTab() {
+      const flavorsContainer = document.getElementById('menu-flavors-manager-container');
+      const drinksContainer = document.getElementById('menu-drinks-manager-container');
+      if (!flavorsContainer || !drinksContainer) return;
+
+      flavorsContainer.innerHTML = '';
+      const fCard = document.createElement('div');
+      fCard.className = 'trattoria-card rounded-2xl p-4 space-y-2.5';
+      fCard.innerHTML = `<div class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754]">Pizzas no Cardápio (${menuData.flavors.length})</div>`;
+
+      const fList = document.createElement('div');
+      fList.className = 'space-y-2 max-h-96 overflow-y-auto pr-0.5';
+
+      menuData.flavors.forEach(fl => {
+        const isActive = fl.active !== false;
+        const ingText = resolveFlavorIngredients(fl);
+        const row = document.createElement('div');
+        row.className = isActive
+          ? 'p-3 rounded-xl trattoria-inset flex items-start justify-between gap-2'
+          : 'p-3 rounded-xl bg-[#120b07] border border-rose-900/40 opacity-65 flex items-start justify-between gap-2';
+
+        row.innerHTML = `
+          <div class="space-y-1">
+            <div class="text-xs font-extrabold text-white">${escapeHtml(fl.name)}</div>
+            <div class="text-xs text-[#f8eed8]/90 leading-relaxed pt-0.5">${escapeHtml(ingText)}</div>
+            <div class="pt-1">${getFlavorCategoryBadgeHtml(fl.category)}</div>
+          </div>
+        `;
+
+        const togBtn = document.createElement('button');
+        togBtn.type = 'button';
+        togBtn.textContent = isActive ? 'Ativo' : 'Desativado';
+        togBtn.className = isActive
+          ? 'shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-700/40 border border-emerald-500/50 text-emerald-200 text-[11px] font-bold'
+          : 'shrink-0 px-2.5 py-1.5 rounded-lg bg-rose-900/45 border border-rose-500/50 text-rose-200 text-[11px] font-bold';
+        togBtn.onclick = () => toggleFlavorActive(fl.id);
+        row.appendChild(togBtn);
+
+        fList.appendChild(row);
+      });
+
+      fCard.appendChild(fList);
+      flavorsContainer.appendChild(fCard);
+
+      drinksContainer.innerHTML = '';
+      const dCard = document.createElement('div');
+      dCard.className = 'trattoria-card rounded-2xl p-4 space-y-2.5';
+      dCard.innerHTML = `<div class="font-trattoria text-xs font-bold uppercase tracking-wider text-[#e5b754]">Bebidas no Cardápio (${menuData.drinks.length})</div>`;
+
+      const dList = document.createElement('div');
+      dList.className = 'space-y-2 max-h-80 overflow-y-auto pr-0.5';
+
+      menuData.drinks.forEach(dr => {
+        const isActive = dr.active !== false;
+        const row = document.createElement('div');
+        row.className = isActive
+          ? 'p-3 rounded-xl trattoria-inset flex items-center justify-between gap-2'
+          : 'p-3 rounded-xl bg-[#120b07] border border-rose-900/40 opacity-65 flex items-center justify-between gap-2';
+
+        row.innerHTML = `
+          <div>
+            <div class="text-xs font-extrabold text-white">${escapeHtml(dr.name)}</div>
+            <div class="text-[11px] text-[#d8c29d]">${escapeHtml(dr.category)}</div>
+          </div>
+        `;
+
+        const togBtn = document.createElement('button');
+        togBtn.type = 'button';
+        togBtn.textContent = isActive ? 'Ativa' : 'Desativada';
+        togBtn.className = isActive
+          ? 'shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-700/40 border border-emerald-500/50 text-emerald-200 text-[11px] font-bold'
+          : 'shrink-0 px-2.5 py-1.5 rounded-lg bg-rose-900/45 border border-rose-500/50 text-rose-200 text-[11px] font-bold';
+        togBtn.onclick = () => toggleDrinkActive(dr.id);
+        row.appendChild(togBtn);
+
+        dList.appendChild(row);
+      });
+
+      dCard.appendChild(dList);
+      drinksContainer.appendChild(dCard);
+    }
+
+    function renderDefinicoesTab() {
+      const container = document.getElementById('admin-accounts-editor');
+      if (!container) return;
+      container.innerHTML = '';
+
+      accountNames.forEach((acc, idx) => {
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.value = acc;
+        inp.placeholder = `Conta ${idx + 1}`;
+        inp.className = 'trattoria-inset rounded-xl px-3 py-2 text-xs text-white outline-none';
+        inp.oninput = (e) => {
+          accountNames[idx] = String(e.target.value || '').trim() || DEFAULT_ACCOUNTS[idx];
+          saveAccounts();
+          renderSeparateAccounts();
+          updateTablePreviewBadge();
+          updateLiveSummary();
+        };
+        container.appendChild(inp);
+      });
+    }
+
+    function resetAllAccountsDefault() {
+      accountNames = [...DEFAULT_ACCOUNTS];
+      saveAccounts();
+      renderSeparateAccounts();
+      renderDefinicoesTab();
+      updateTablePreviewBadge();
+      updateLiveSummary();
+      showToast('Nomes das contas restaurados.');
+    }
+
+    function confirmResetMenu() {
+      openModal(
+        'Restaurar cardápio padrão?',
+        "Isso restaurará todos os sabores, ingredientes e bebidas padrão da Don's Pizzaria.",
+        () => {
+          menuData = JSON.parse(JSON.stringify(DEFAULT_MENU));
+          builderState.selectedFlavors = [];
+          builderState.selectedDrinks = {};
+          saveMenu();
+          renderAllUI();
+          showToast('Cardápio restaurado!');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 8. INICIALIZAÇÃO
+    // =========================================================================
+    function renderAllUI() {
+      renderQuickTables();
+      setBillingMode(builderState.billingMode);
+      renderSizeSelector();
+      setDivisionMode(builderState.divisionMode);
+      setFlavorFilter(builderState.flavorFilter);
+      renderBordersSelector();
+      renderLancamentosDrinks();
+      updateLiveSummary();
+      updatePendingCounters();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAllUI();
+    });
+  </script>
+</body>
+</html>
