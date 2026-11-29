@@ -1,0 +1,13 @@
+{
+  "name": "Don's Pizzaria - Comanda",
+  "short_name": "Comanda Don's",
+  "description": "Sistema de comanda da Don's Pizzaria para mesas 1 a 15, festival, combos, bebidas e cardápio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#180f07",
+  "theme_color": "#180f07",
+  "lang": "pt-BR",
+  "icons": []
+}
