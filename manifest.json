@@ -1,0 +1,26 @@
+{
+  "name": "Comanda Digital - Don's Pizzaria",
+  "short_name": "Comanda Don's",
+  "description": "Comanda digital para a Don's Pizzaria.",
+  "start_url": "/Comanda-Dons-Pizzaria/",
+  "scope": "/Comanda-Dons-Pizzaria/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c1209",
+  "theme_color": "#1c1209",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
