@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090b" />
+  <title>DON'S PIZZARIA • Comanda v21</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #070708;
+      --bg-elev: #0f0f11;
+      --bg-card: #141417;
+      --bg-card-2: #1b1b1f;
+      --border: #2a2a30;
+      --border-strong: #44444c;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --accent: #ffffff;
+      --accent-ink: #09090b;
+      --radius: 10px;
+      --radius-sm: 7px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    /* TOP BAR CENTRALIZADO COM MOEDA PRATA ITALIANA */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 9, 11, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+    .topbar-hero {
+      max-width: 980px;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+    }
+    .status-pill {
+      position: absolute;
+      right: 0;
+      top: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-dim);
+    }
+    .status-pill.open .status-dot { background: #ffffff; }
+
+    .coin-frame {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(145deg, #e4e4e7, #52525b 48%, #d4d4d8);
+      border: 1px solid #a1a1aa;
+      box-shadow: inset 0 0 0 2px #18181b, 0 4px 14px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+    .coin-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      filter: grayscale(100%) contrast(1.25) brightness(0.95);
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      margin: 0;
+      font-style: italic;
+    }
+
+    /* NAV TABS (COMANDAS APENAS EMOJI) */
+    .tabs {
+      max-width: 980px;
+      margin: 10px auto 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    /* MAIN */
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 14px 90px;
+    }
+    .panel { display: none; position: relative; }
+    .panel.active { display: block; }
+
+    /* HARD LOCK OVERLAY */
+    .lock-wrap { position: relative; }
+    .lock-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(7, 7, 8, 0.88);
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 20px;
+      pointer-events: all;
+    }
+    .lock-wrap.locked .lock-overlay { display: flex; }
+    .lock-wrap.locked .lock-content {
+      pointer-events: none;
+      user-select: none;
+      filter: grayscale(1) opacity(0.32);
+    }
+    .lock-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0 0 6px;
+    }
+    .lock-desc {
+      color: var(--text-muted);
+      font-size: 13px;
+      max-width: 360px;
+      margin: 0 0 14px;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+    .card-sub { font-size: 11px; color: var(--text-muted); margin: 0; }
+
+    .grid-tables {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 600px) {
+      .status-pill { position: static; margin-bottom: 2px; }
+      .tabs { grid-template-columns: repeat(3, 1fr); }
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+    }
+    .btn:hover { border-color: var(--border-strong); background: #232328; }
+    .btn.selected, .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: #e4e4e7; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--border-strong); }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; }
+
+    .seg-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .seg-row .btn { flex: 1 1 auto; min-width: 90px; }
+
+    .input, textarea, select {
+      width: 100%;
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: var(--font);
+      outline: none;
+    }
+    .input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    label.field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .picker-list {
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elev);
+      margin-top: 8px;
+    }
+    .picker-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .picker-item:last-child { border-bottom: none; }
+    .picker-item:hover { background: #18181c; }
+    .picker-item.selected { background: var(--accent); color: var(--accent-ink); }
+    .picker-item.selected .picker-meta { color: #3f3f46; }
+    .picker-name { font-weight: 700; font-size: 13px; }
+    .picker-meta { font-size: 11px; color: var(--text-muted); }
+
+    .border-chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 6px;
+    }
+    .festival-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .festival-cat {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 12px 0 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .order-item {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .order-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card-2);
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .badge-inv {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    /* MODAL DE CONVERSÃO AO EDITAR PEDIDO */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .edit-choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .muted { color: var(--text-muted); font-size: 12px; }
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      z-index: 99;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-hero">
+    <div id="hours-status-pill" class="status-pill">
+      <span class="status-dot"></span>
+      <span id="hours-status-text">BLOQUEADO</span>
+    </div>
+    <div class="coin-frame" title="Lira Italiana (1887) • Prata">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Lira1887.JPG/256px-Lira1887.JPG" alt="Moeda antiga de prata italiana" loading="eager" />
+    </div>
+    <h1 class="brand-title">DON'S PIZZARIA</h1>
+    <p class="brand-sub">Odio operis mei • v21</p>
+  </div>
+  <nav class="tabs" aria-label="Navegação principal">
+    <button class="tab-btn active" data-tab="lancamentos">Lançamento</button>
+    <button class="tab-btn" data-tab="combo">Combo</button>
+    <button class="tab-btn" data-tab="festival">Festival</button>
+    <button class="tab-btn" data-tab="comandas" title="Comandas">📋</button>
+    <button class="tab-btn" data-tab="config">Definições</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ==================== ABA LANÇAMENTO ==================== -->
+  <section id="panel-lancamentos" class="panel active">
+    <div id="lock-wrap-lancamentos" class="lock-wrap">
+      <div class="lock-overlay">
+        <p class="lock-title">Aba Bloqueada</p>
+        <p class="lock-desc">Liberado das <strong>18:00 às 23:00</strong> (Brasília). Fora desse horário, desbloqueie com a senha em <strong>Definições</strong>.</p>
+        <button class="btn btn-primary btn-sm" onclick="goToTab('config')">Ir para Definições</button>
+      </div>
+      <div class="lock-content">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">1. Mesa</h2>
+            <span class="badge" id="lanc-mesa-badge">Mesa —</span>
+          </div>
+          <div class="grid-tables" id="lanc-tables"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">2. Pizza (Inteira ou Meio a Meio)</h2>
+            <span class="badge" id="lanc-mode-badge">Inteira</span>
+          </div>
+          <div class="seg-row">
+            <button class="btn selected" id="lanc-btn-inteira" onclick="setLancMode('inteira')">Inteira</button>
+            <button class="btn" id="lanc-btn-meio" onclick="setLancMode('meio')">Meio a Meio</button>
+          </div>
+
+          <div class="mt-3">
+            <label class="field-label">Sabor Principal</label>
+            <input class="input" id="lanc-search-1" type="search" placeholder="Pesquisar sabor..." oninput="renderLancFlavors()" />
+            <div class="picker-list" id="lanc-list-1"></div>
+          </div>
+
+          <div class="mt-3" id="lanc-sabor2-wrap" style="display:none;">
+            <label class="field-label">Segundo Sabor (Meio a Meio)</label>
+            <input class="input" id="lanc-search-2" type="search" placeholder="Pesquisar segundo sabor..." oninput="renderLancFlavors()" />
+            <div class="picker-list" id="lanc-list-2"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">3. Borda Recheada</h2>
+            <span class="badge" id="lanc-borda-badge">Sem Borda</span>
+          </div>
+          <div class="border-chips" id="lanc-bordas"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">4. Bebidas (Opcional)</h2>
+            <span class="badge" id="lanc-drinks-badge">0 selecionadas</span>
+          </div>
+          <input class="input" id="lanc-drink-search" type="search" placeholder="Pesquisar bebida..." oninput="renderLancDrinks()" />
+          <div class="picker-list" id="lanc-drink-list"></div>
+        </div>
+
+        <div class="card">
+          <label class="field-label">Observações</label>
+          <textarea id="lanc-obs" rows="2" placeholder="Ex: sem cebola, bem assada..."></textarea>
+          <button class="btn btn-primary btn-block mt-3" onclick="submitLancamento()">Lançar na Comanda</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ABA COMBO ==================== -->
+  <section id="panel-combo" class="panel">
+    <div id="lock-wrap-combo" class="lock-wrap">
+      <div class="lock-overlay">
+        <p class="lock-title">Aba Bloqueada</p>
+        <p class="lock-desc">Liberado das <strong>18:00 às 23:00</strong> (Brasília). Fora desse horário, desbloqueie com a senha em <strong>Definições</strong>.</p>
+        <button class="btn btn-primary btn-sm" onclick="goToTab('config')">Ir para Definições</button>
+      </div>
+      <div class="lock-content">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">1. Mesa</h2>
+            <span class="badge" id="combo-mesa-badge">Mesa —</span>
+          </div>
+          <div class="grid-tables" id="combo-tables"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">2. Selecione o Combo</h2>
+            <span class="badge" id="combo-selected-badge">Nenhum</span>
+          </div>
+          <div class="seg-row" id="combo-cards"></div>
+        </div>
+
+        <div id="combo-dynamic-area"></div>
+
+        <div class="card">
+          <label class="field-label">Observações do Combo</label>
+          <textarea id="combo-obs" rows="2" placeholder="Perguntei ao cliente / confirmei os sabores e bebida do combo..."></textarea>
+          <button class="btn btn-primary btn-block mt-3" onclick="submitCombo()">Lançar Combo na Comanda</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ABA FESTIVAL ==================== -->
+  <section id="panel-festival" class="panel">
+    <div id="lock-wrap-festival" class="lock-wrap">
+      <div class="lock-overlay">
+        <p class="lock-title">Aba Bloqueada</p>
+        <p class="lock-desc">Liberado das <strong>18:00 às 23:00</strong> (Brasília). Fora desse horário, desbloqueie com a senha em <strong>Definições</strong>.</p>
+        <button class="btn btn-primary btn-sm" onclick="goToTab('config')">Ir para Definições</button>
+      </div>
+      <div class="lock-content">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">1. Mesa (Festival)</h2>
+            <span class="badge" id="fest-mesa-badge">Mesa —</span>
+          </div>
+          <div class="grid-tables" id="fest-tables"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">2. Sabores Organizados</h2>
+            <span class="badge" id="fest-selected-badge">0 marcados</span>
+          </div>
+          <input class="input" id="fest-search" type="search" placeholder="Busca rápida no festival (ex: Frango com Catupiry)..." oninput="renderFestival()" />
+          <div id="fest-categories"></div>
+          <div class="mt-3">
+            <button class="btn btn-primary btn-block" onclick="submitFestival()">Registrar no Festival</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ABA COMANDAS ==================== -->
+  <section id="panel-comandas" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">📋 Comandas Registradas</h2>
+          <p class="card-sub" id="comandas-count">0 pedidos</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="clearAllOrders()">Limpar Tudo</button>
+      </div>
+      <div id="comandas-list"></div>
+    </div>
+  </section>
+
+  <!-- ==================== ABA DEFINIÇÕES ==================== -->
+  <section id="panel-config" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Controle de Bloqueio (18:00 – 23:00)</h2>
+        <span class="badge" id="cfg-lock-badge">Automático</span>
+      </div>
+      <p class="muted">Fora das 18:00 às 23:00 (Brasília), Lançamento, Combo e Festival ficam travados. Use o PIN para desbloquear manualmente.</p>
+      <div class="mt-3">
+        <label class="field-label">Senha de Desbloqueio</label>
+        <input class="input" id="cfg-pin" type="password" inputmode="numeric" placeholder="Digite o PIN..." />
+      </div>
+      <div class="seg-row mt-2">
+        <button class="btn btn-primary" onclick="unlockWithPin()">Desbloquear</button>
+        <button class="btn btn-ghost" onclick="relockManual()">Voltar ao Bloqueio</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: ESCOLHER MODALIDADE AO EDITAR PEDIDO -->
+<div id="edit-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="card-header" style="margin-bottom:8px;">
+      <h3 class="card-title">Converter / Editar Pedido</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeEditModal()">✕</button>
+    </div>
+    <p class="muted" id="edit-modal-info" style="margin:0;">Escolha para qual modalidade este pedido será convertido na mesa:</p>
+    <div class="edit-choices">
+      <button class="btn btn-sm" onclick="convertOrderTo('combo')">Combo</button>
+      <button class="btn btn-primary btn-sm" onclick="convertOrderTo('lancamentos')">Lançamento</button>
+      <button class="btn btn-sm" onclick="convertOrderTo('festival')">Festival</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'dons_pizzaria_comanda_db_v21';
+  const UNLOCK_PIN = '2611';
+
+  const FLAVORS_SALGADAS = [
+    'Alho e Óleo', 'Atum', 'Bacon', 'Baiana', 'Bauru', 'Brócolis com Bacon',
+    'Calabresa', 'Calabresa Especial', 'Camarão', 'Carne Seca com Catupiry',
+    'Cinco Queijos', 'Coração', 'Corn & Bacon', 'Escarola', 'Frango com Catupiry',
+    'Frango com Cheddar', 'Lombinho Canadense', 'Marguerita', 'Mexicana',
+    'Milho com Catupiry', 'Mussarela', 'Napolitana', 'Palmito', 'Peperoni',
+    'Portuguesa', 'Quatro Queijos', 'Rúcula com Tomate Seco', 'Siciliana', 'Strogonoff'
+  ].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+  const FLAVORS_DOCES = [
+    'Banana com Canela', 'Brigadeiro', 'Chocolate ao Leite', 'Chocolate Branco',
+    'Churros', 'Confete', 'Doce de Leite', 'Morango com Chocolate',
+    'Prestígio', 'Romeu e Julieta', 'Sensação', 'Uva com Chocolate'
+  ].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+  const ALL_FLAVORS = [
+    ...FLAVORS_SALGADAS.map(name => ({ name, type: 'salgada' })),
+    ...FLAVORS_DOCES.map(name => ({ name, type: 'doce' }))
+  ];
+
+  const BORDAS = ['Sem Borda', 'Catupiry', 'Cheddar', 'Chocolate', 'Cream Cheese'];
+
+  const DRINKS = [
+    { name: 'Coca-Cola Lata 350ml', category: 'lata', alcoholic: false },
+    { name: 'Coca-Cola Zero Lata 350ml', category: 'lata', alcoholic: false },
+    { name: 'Fanta Laranja Lata 350ml', category: 'lata', alcoholic: false },
+    { name: 'Fanta Uva Lata 350ml', category: 'lata', alcoholic: false },
+    { name: 'Sprite Lata 350ml', category: 'lata', alcoholic: false },
+    { name: 'Guaraná Antarctica Lata 350ml', category: 'lata', alcoholic: false },
+    { name: 'Del Valle Uva Lata 290ml', category: 'lata', alcoholic: false },
+    { name: 'Del Valle Pêssego Lata 290ml', category: 'lata', alcoholic: false },
+    { name: 'Coca-Cola KS (1L)', category: 'ks_1l', alcoholic: false },
+    { name: 'Água Mineral s/ Gás', category: 'agua', alcoholic: false },
+    { name: 'Heineken Long Neck', category: 'cerveja', alcoholic: true },
+    { name: 'Corona Cero Long Neck', category: 'cerveja', alcoholic: true }
+  ];
+
+  const COMBOS = [
+    {
+      id: 'para_mim',
+      name: 'Para Mim Mesmo',
+      desc: '1 Pizza Média Salgada + 1 Refri Lata',
+      pizzas: [{ key: 'p1', label: 'Pizza Média Salgada', allowedType: 'salgada' }],
+      drinkRule: 'lata',
+      drinkLabel: 'Refrigerante Lata (sem álcool)'
+    },
+    {
+      id: 'dois_mlo',
+      name: 'Combo 2 MLO',
+      desc: '1 Pizza Grande Salgada + 1 Refri Lata ou Coca KS',
+      pizzas: [{ key: 'p1', label: 'Pizza Grande Salgada', allowedType: 'salgada' }],
+      drinkRule: 'lata_or_ks',
+      drinkLabel: 'Refrigerante Lata ou Coca KS (1L)'
+    },
+    {
+      id: 'todo_mundo',
+      name: 'Todo Mundo Junto',
+      desc: '1 Pizza Grande Salgada + 1 Refrigerante 1L (Coca KS)',
+      pizzas: [{ key: 'p1', label: 'Pizza Grande Salgada', allowedType: 'salgada' }],
+      drinkRule: 'ks_1l',
+      drinkLabel: 'Coca KS (único 1L disponível)'
+    },
+    {
+      id: 'salgado_doce',
+      name: 'Salgado e Doce',
+      desc: '1 Pizza Grande Salgada + 1 Pizza Média Doce',
+      pizzas: [
+        { key: 'p1', label: 'Pizza Grande Salgada', allowedType: 'salgada' },
+        { key: 'p2', label: 'Pizza Média Doce', allowedType: 'doce' }
+      ],
+      drinkRule: null,
+      drinkLabel: null
+    }
+  ];
+
+  let state = loadDB();
+  let editingOrderId = null;
+  let lanc = { mesa: null, mode: 'inteira', s1: null, s2: null, borda: 'Sem Borda', drinks: [] };
+  let comboState = { mesa: null, comboId: null, pizzas: {}, drink: null, drinkSearch: '' };
+  let fest = { mesa: null, selected: [] };
+
+  function loadDB() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return { orders: Array.isArray(parsed.orders) ? parsed.orders : [], manualUnlock: Boolean(parsed.manualUnlock) };
+      }
+    } catch (e) {}
+    return { orders: [], manualUnlock: false };
+  }
+
+  function saveDB() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      toast('Aviso: falha ao salvar.');
+    }
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function isBrasiliaOpenHour() {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'America/Sao_Paulo',
+      hour: '2-digit',
+      hour12: false
+    }).formatToParts(now);
+    const hour = parseInt(parts.find(p => p.type === 'hour').value, 10);
+    return hour >= 18 && hour < 23;
+  }
+
+  function isLocked() {
+    return !state.manualUnlock && !isBrasiliaOpenHour();
+  }
+
+  function applyLocks() {
+    const locked = isLocked();
+    ['lancamentos', 'combo', 'festival'].forEach(id => {
+      const wrap = document.getElementById(`lock-wrap-${id}`);
+      if (wrap) wrap.classList.toggle('locked', locked);
+    });
+    const pill = document.getElementById('hours-status-pill');
+    const txt = document.getElementById('hours-status-text');
+    if (state.manualUnlock) {
+      pill.classList.add('open');
+      txt.textContent = 'DESBLOQUEADO';
+      document.getElementById('cfg-lock-badge').textContent = 'Manual';
+    } else if (isBrasiliaOpenHour()) {
+      pill.classList.add('open');
+      txt.textContent = 'ABERTO • 18h–23h';
+      document.getElementById('cfg-lock-badge').textContent = 'Horário Ativo';
+    } else {
+      pill.classList.remove('open');
+      txt.textContent = 'BLOQUEADO';
+      document.getElementById('cfg-lock-badge').textContent = 'Bloqueado';
+    }
+  }
+
+  window.goToTab = function(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tab}`));
+    if (tab === 'comandas') renderComandas();
+  };
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => goToTab(btn.dataset.tab));
+  });
+
+  window.unlockWithPin = function() {
+    const val = (document.getElementById('cfg-pin').value || '').trim();
+    if (val === UNLOCK_PIN) {
+      state.manualUnlock = true;
+      saveDB();
+      document.getElementById('cfg-pin').value = '';
+      applyLocks();
+      toast('Sistema desbloqueado.');
+    } else {
+      toast('Senha incorreta.');
+    }
+  };
+
+  window.relockManual = function() {
+    state.manualUnlock = false;
+    saveDB();
+    applyLocks();
+    toast('Bloqueio automático restaurado.');
+  };
+
+  function renderTableGrid(containerId, getMesa, setMesa) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = '';
+    const current = getMesa();
+    for (let i = 1; i <= 15; i++) {
+      const b = document.createElement('button');
+      b.className = 'btn btn-sm' + (current === i ? ' selected' : '');
+      b.textContent = String(i).padStart(2, '0');
+      b.onclick = () => {
+        if (isLocked()) return;
+        setMesa(i);
+        renderTableGrid(containerId, getMesa, setMesa);
+      };
+      el.appendChild(b);
+    }
+  }
+
+  // ==================== LANÇAMENTO ====================
+  window.setLancMode = function(mode) {
+    if (isLocked()) return;
+    lanc.mode = mode;
+    if (mode === 'inteira') lanc.s2 = null;
+    document.getElementById('lanc-btn-inteira').classList.toggle('selected', mode === 'inteira');
+    document.getElementById('lanc-btn-meio').classList.toggle('selected', mode === 'meio');
+    document.getElementById('lanc-mode-badge').textContent = mode === 'inteira' ? 'Inteira' : 'Meio a Meio';
+    document.getElementById('lanc-sabor2-wrap').style.display = mode === 'meio' ? 'block' : 'none';
+    renderLancFlavors();
+  };
+
+  window.renderLancFlavors = function() {
+    const q1 = (document.getElementById('lanc-search-1').value || '').toLowerCase();
+    const q2 = (document.getElementById('lanc-search-2').value || '').toLowerCase();
+    const l1 = document.getElementById('lanc-list-1');
+    const l2 = document.getElementById('lanc-list-2');
+
+    l1.innerHTML = '';
+    ALL_FLAVORS.filter(f => f.name.toLowerCase().includes(q1)).forEach(f => {
+      const row = document.createElement('div');
+      row.className = 'picker-item' + (lanc.s1 === f.name ? ' selected' : '');
+      row.innerHTML = `<span class="picker-name">${f.name}</span><span class="picker-meta">${f.type === 'doce' ? 'Doce' : 'Salgada'}</span>`;
+      row.onclick = () => { if (!isLocked()) { lanc.s1 = f.name; renderLancFlavors(); } };
+      l1.appendChild(row);
+    });
+
+    l2.innerHTML = '';
+    ALL_FLAVORS.filter(f => f.name.toLowerCase().includes(q2)).forEach(f => {
+      const row = document.createElement('div');
+      row.className = 'picker-item' + (lanc.s2 === f.name ? ' selected' : '');
+      row.innerHTML = `<span class="picker-name">${f.name}</span><span class="picker-meta">${f.type === 'doce' ? 'Doce' : 'Salgada'}</span>`;
+      row.onclick = () => { if (!isLocked()) { lanc.s2 = f.name; renderLancFlavors(); } };
+      l2.appendChild(row);
+    });
+  };
+
+  function renderLancBordas() {
+    const el = document.getElementById('lanc-bordas');
+    el.innerHTML = '';
+    BORDAS.forEach(bName => {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-sm' + (lanc.borda === bName ? ' selected' : '');
+      btn.textContent = bName;
+      btn.onclick = () => {
+        if (isLocked()) return;
+        lanc.borda = bName;
+        document.getElementById('lanc-borda-badge').textContent = bName;
+        renderLancBordas();
+      };
+      el.appendChild(btn);
+    });
+  }
+
+  window.renderLancDrinks = function() {
+    const q = (document.getElementById('lanc-drink-search').value || '').toLowerCase();
+    const el = document.getElementById('lanc-drink-list');
+    el.innerHTML = '';
+    DRINKS.filter(d => d.name.toLowerCase().includes(q)).forEach(d => {
+      const isSel = lanc.drinks.includes(d.name);
+      const row = document.createElement('div');
+      row.className = 'picker-item' + (isSel ? ' selected' : '');
+      row.innerHTML = `<span class="picker-name">${d.name}</span><span class="picker-meta">${isSel ? 'Selecionado' : 'Adicionar'}</span>`;
+      row.onclick = () => {
+        if (isLocked()) return;
+        if (isSel) lanc.drinks = lanc.drinks.filter(x => x !== d.name);
+        else lanc.drinks.push(d.name);
+        document.getElementById('lanc-drinks-badge').textContent = `${lanc.drinks.length} selecionadas`;
+        renderLancDrinks();
+      };
+      el.appendChild(row);
+    });
+  };
+
+  window.submitLancamento = function() {
+    if (isLocked()) return toast('Aba bloqueada.');
+    if (!lanc.mesa) return toast('Selecione uma mesa.');
+    if (!lanc.s1) return toast('Selecione o sabor principal.');
+    if (lanc.mode === 'meio' && !lanc.s2) return toast('Selecione o segundo sabor.');
+
+    const saborTexto = lanc.mode === 'meio' ? `${lanc.s1} / ${lanc.s2}` : lanc.s1;
+    const entry = {
+      id: editingOrderId || Date.now(),
+      type: 'LANÇAMENTO',
+      mesa: lanc.mesa,
+      summary: saborTexto,
+      borda: lanc.borda,
+      drinks: [...lanc.drinks],
+      obs: document.getElementById('lanc-obs').value.trim(),
+      at: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      edited: Boolean(editingOrderId)
+    };
+
+    if (editingOrderId) {
+      state.orders = state.orders.map(o => o.id === editingOrderId ? entry : o);
+      editingOrderId = null;
+    } else {
+      state.orders.unshift(entry);
+    }
+    saveDB();
+    lanc.s1 = null; lanc.s2 = null; lanc.drinks = []; lanc.borda = 'Sem Borda';
+    document.getElementById('lanc-obs').value = '';
+    document.getElementById('lanc-borda-badge').textContent = 'Sem Borda';
+    document.getElementById('lanc-drinks-badge').textContent = '0 selecionadas';
+    renderLancFlavors(); renderLancBordas(); renderLancDrinks();
+    toast(`Salvo na Mesa ${String(entry.mesa).padStart(2, '0')}.`);
+  };
+
+  // ==================== COMBO ====================
+  function renderComboSelector() {
+    const el = document.getElementById('combo-cards');
+    el.innerHTML = '';
+    COMBOS.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-sm' + (comboState.comboId === c.id ? ' selected' : '');
+      btn.innerHTML = `<div>${c.name}</div><div style="font-size:10px;opacity:0.75;font-weight:400;">${c.desc}</div>`;
+      btn.onclick = () => {
+        if (isLocked()) return;
+        comboState.comboId = c.id;
+        comboState.pizzas = {};
+        c.pizzas.forEach(p => {
+          comboState.pizzas[p.key] = { mode: 'inteira', s1: null, s2: null, borda: 'Sem Borda', q1: '', q2: '' };
+        });
+        comboState.drink = null;
+        comboState.drinkSearch = '';
+        document.getElementById('combo-selected-badge').textContent = c.name;
+        renderComboSelector();
+        renderComboDynamic();
+      };
+      el.appendChild(btn);
+    });
+  }
+
+  function getAllowedComboDrinks(rule) {
+    if (rule === 'lata') return DRINKS.filter(d => d.category === 'lata' && !d.alcoholic);
+    if (rule === 'ks_1l') return DRINKS.filter(d => d.category === 'ks_1l' && !d.alcoholic);
+    if (rule === 'lata_or_ks') return DRINKS.filter(d => (d.category === 'lata' || d.category === 'ks_1l') && !d.alcoholic);
+    return [];
+  }
+
+  function renderComboDynamic() {
+    const area = document.getElementById('combo-dynamic-area');
+    area.innerHTML = '';
+    const combo = COMBOS.find(c => c.id === comboState.comboId);
+    if (!combo) return;
+
+    combo.pizzas.forEach((pDef, idx) => {
+      const pState = comboState.pizzas[pDef.key];
+      if (idx > 0) {
+        const prev = comboState.pizzas[combo.pizzas[idx - 1].key];
+        const prevDone = prev && prev.s1 && (prev.mode === 'inteira' || prev.s2);
+        if (!prevDone) {
+          const hint = document.createElement('div');
+          hint.className = 'card';
+          hint.innerHTML = `<p class="muted" style="margin:0;">Complete <strong>${combo.pizzas[idx - 1].label}</strong> para liberar automaticamente <strong>${pDef.label}</strong>.</p>`;
+          area.appendChild(hint);
+          return;
+        }
+      }
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      const flavorPool = ALL_FLAVORS.filter(f => f.type === pDef.allowedType);
+
+      card.innerHTML = `
+        <div class="card-header">
+          <h2 class="card-title">${idx + 3}. ${pDef.label}</h2>
+          <span class="badge">${pState.mode === 'inteira' ? 'Inteira' : 'Meio a Meio'}</span>
+        </div>
+        <div class="seg-row">
+          <button class="btn btn-sm ${pState.mode === 'inteira' ? 'selected' : ''}" data-role="mode-int">Inteira</button>
+          <button class="btn btn-sm ${pState.mode === 'meio' ? 'selected' : ''}" data-role="mode-meio">Meio a Meio</button>
+        </div>
+        <div class="mt-3">
+          <label class="field-label">Primeiro Sabor (${pDef.allowedType === 'doce' ? 'Doce' : 'Salgada'})</label>
+          <input class="input" type="search" data-role="q1" value="${pState.q1}" placeholder="Pesquisar sabor..." />
+          <div class="picker-list" data-role="list1"></div>
+        </div>
+        <div class="mt-3" style="display:${pState.mode === 'meio' ? 'block' : 'none'};">
+          <label class="field-label">Segundo Sabor (Meio a Meio)</label>
+          <input class="input" type="search" data-role="q2" value="${pState.q2}" placeholder="Pesquisar segundo sabor..." />
+          <div class="picker-list" data-role="list2"></div>
+        </div>
+        <div class="divider"></div>
+        <label class="field-label">Borda Recheada</label>
+        <div class="border-chips" data-role="bordas"></div>
+      `;
+
+      card.querySelector('[data-role="mode-int"]').onclick = () => { if (!isLocked()) { pState.mode = 'inteira'; pState.s2 = null; renderComboDynamic(); } };
+      card.querySelector('[data-role="mode-meio"]').onclick = () => { if (!isLocked()) { pState.mode = 'meio'; renderComboDynamic(); } };
+
+      const drawList = (role, qRole, field) => {
+        const listEl = card.querySelector(`[data-role="${role}"]`);
+        const q = (pState[qRole] || '').toLowerCase();
+        listEl.innerHTML = '';
+        flavorPool.filter(f => f.name.toLowerCase().includes(q)).forEach(f => {
+          const item = document.createElement('div');
+          item.className = 'picker-item' + (pState[field] === f.name ? ' selected' : '');
+          item.innerHTML = `<span class="picker-name">${f.name}</span><span class="picker-meta">${f.type === 'doce' ? 'Doce' : 'Salgada'}</span>`;
+          item.onclick = () => { if (!isLocked()) { pState[field] = f.name; renderComboDynamic(); } };
+          listEl.appendChild(item);
+        });
+      };
+
+      card.querySelector('[data-role="q1"]').oninput = (e) => { pState.q1 = e.target.value; drawList('list1', 'q1', 's1'); };
+      card.querySelector('[data-role="q2"]').oninput = (e) => { pState.q2 = e.target.value; drawList('list2', 'q2', 's2'); };
+      drawList('list1', 'q1', 's1');
+      drawList('list2', 'q2', 's2');
+
+      const bordasEl = card.querySelector('[data-role="bordas"]');
+      BORDAS.forEach(bName => {
+        const b = document.createElement('button');
+        b.className = 'btn btn-sm' + (pState.borda === bName ? ' selected' : '');
+        b.textContent = bName;
+        b.onclick = () => { if (!isLocked()) { pState.borda = bName; renderComboDynamic(); } };
+        bordasEl.appendChild(b);
+      });
+
+      area.appendChild(card);
+    });
+
+    if (combo.drinkRule) {
+      const allowedDrinks = getAllowedComboDrinks(combo.drinkRule);
+      const dCard = document.createElement('div');
+      dCard.className = 'card';
+      dCard.innerHTML = `
+        <div class="card-header">
+          <h2 class="card-title">Bebida do Combo</h2>
+          <span class="badge">${comboState.drink || 'Obrigatória'}</span>
+        </div>
+        <p class="muted" style="margin:0 0 8px;">${combo.drinkLabel}</p>
+        <input class="input" type="search" data-role="dsearch" value="${comboState.drinkSearch}" placeholder="Pesquisar bebida permitida..." />
+        <div class="picker-list" data-role="dlist"></div>
+      `;
+
+      const drawDrinks = () => {
+        const dl = dCard.querySelector('[data-role="dlist"]');
+        const q = (comboState.drinkSearch || '').toLowerCase();
+        dl.innerHTML = '';
+        allowedDrinks.filter(d => d.name.toLowerCase().includes(q)).forEach(d => {
+          const row = document.createElement('div');
+          row.className = 'picker-item' + (comboState.drink === d.name ? ' selected' : '');
+          row.innerHTML = `<span class="picker-name">${d.name}</span><span class="picker-meta">${comboState.drink === d.name ? 'Selecionada' : 'Disponível'}</span>`;
+          row.onclick = () => { if (!isLocked()) { comboState.drink = d.name; renderComboDynamic(); } };
+          dl.appendChild(row);
+        });
+      };
+      dCard.querySelector('[data-role="dsearch"]').oninput = (e) => { comboState.drinkSearch = e.target.value; drawDrinks(); };
+      drawDrinks();
+      area.appendChild(dCard);
+    }
+  }
+
+  window.submitCombo = function() {
+    if (isLocked()) return toast('Aba bloqueada.');
+    if (!comboState.mesa) return toast('Selecione uma mesa.');
+    const combo = COMBOS.find(c => c.id === comboState.comboId);
+    if (!combo) return toast('Selecione um combo.');
+
+    const parts = [];
+    for (const pDef of combo.pizzas) {
+      const ps = comboState.pizzas[pDef.key];
+      if (!ps || !ps.s1) return toast(`Escolha o sabor de: ${pDef.label}.`);
+      if (ps.mode === 'meio' && !ps.s2) return toast(`Escolha o 2º sabor de: ${pDef.label}.`);
+      const flav = ps.mode === 'meio' ? `${ps.s1} / ${ps.s2}` : ps.s1;
+      parts.push(`${pDef.label}: ${flav} (Borda: ${ps.borda})`);
+    }
+    if (combo.drinkRule && !comboState.drink) return toast('Selecione a bebida do combo.');
+
+    const entry = {
+      id: editingOrderId || Date.now(),
+      type: `COMBO: ${combo.name}`,
+      mesa: comboState.mesa,
+      summary: parts.join(' | '),
+      borda: 'Inclusa por pizza',
+      drinks: comboState.drink ? [comboState.drink] : [],
+      obs: document.getElementById('combo-obs').value.trim(),
+      at: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      edited: Boolean(editingOrderId)
+    };
+
+    if (editingOrderId) {
+      state.orders = state.orders.map(o => o.id === editingOrderId ? entry : o);
+      editingOrderId = null;
+    } else {
+      state.orders.unshift(entry);
+    }
+    saveDB();
+    comboState.comboId = null; comboState.pizzas = {}; comboState.drink = null;
+    document.getElementById('combo-selected-badge').textContent = 'Nenhum';
+    document.getElementById('combo-obs').value = '';
+    renderComboSelector();
+    renderComboDynamic();
+    toast(`Combo salvo na Mesa ${String(entry.mesa).padStart(2, '0')}.`);
+  };
+
+  // ==================== FESTIVAL ====================
+  window.renderFestival = function() {
+    const q = (document.getElementById('fest-search').value || '').toLowerCase();
+    const wrap = document.getElementById('fest-categories');
+    wrap.innerHTML = '';
+
+    [
+      { label: 'Salgadas', items: FLAVORS_SALGADAS },
+      { label: 'Doces', items: FLAVORS_DOCES }
+    ].forEach(g => {
+      const filtered = g.items.filter(n => n.toLowerCase().includes(q));
+      if (!filtered.length) return;
+      const h = document.createElement('div');
+      h.className = 'festival-cat';
+      h.textContent = g.label;
+      wrap.appendChild(h);
+
+      const grid = document.createElement('div');
+      grid.className = 'festival-grid';
+      filtered.forEach(name => {
+        const isSel = fest.selected.includes(name);
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-sm' + (isSel ? ' selected' : '');
+        btn.textContent = name;
+        btn.onclick = () => {
+          if (isLocked()) return;
+          if (isSel) fest.selected = fest.selected.filter(x => x !== name);
+          else fest.selected.push(name);
+          document.getElementById('fest-selected-badge').textContent = `${fest.selected.length} marcados`;
+          renderFestival();
+        };
+        grid.appendChild(btn);
+      });
+      wrap.appendChild(grid);
+    });
+  };
+
+  window.submitFestival = function() {
+    if (isLocked()) return toast('Aba bloqueada.');
+    if (!fest.mesa) return toast('Selecione uma mesa.');
+    if (!fest.selected.length) return toast('Marque pelo menos um sabor.');
+
+    const entry = {
+      id: editingOrderId || Date.now(),
+      type: 'FESTIVAL',
+      mesa: fest.mesa,
+      summary: fest.selected.join(', '),
+      borda: '—',
+      drinks: [],
+      obs: '',
+      at: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      edited: Boolean(editingOrderId)
+    };
+
+    if (editingOrderId) {
+      state.orders = state.orders.map(o => o.id === editingOrderId ? entry : o);
+      editingOrderId = null;
+    } else {
+      state.orders.unshift(entry);
+    }
+    saveDB();
+    fest.selected = [];
+    document.getElementById('fest-selected-badge').textContent = '0 marcados';
+    renderFestival();
+    toast(`Festival salvo na Mesa ${String(entry.mesa).padStart(2, '0')}.`);
+  };
+
+  // ==================== COMANDAS & EDIÇÃO/CONVERSÃO ====================
+  function renderComandas() {
+    const el = document.getElementById('comandas-list');
+    document.getElementById('comandas-count').textContent = `${state.orders.length} pedido(s)`;
+    if (!state.orders.length) {
+      el.innerHTML = '<p class="muted">Nenhuma comanda registrada ainda.</p>';
+      return;
+    }
+    el.innerHTML = '';
+    state.orders.forEach(o => {
+      const card = document.createElement('div');
+      card.className = 'order-item';
+      card.innerHTML = `
+        <div class="order-head">
+          <div>
+            <span class="badge badge-inv">Mesa ${String(o.mesa).padStart(2, '0')}</span>
+            <span class="badge">${o.type}</span>
+            ${o.edited ? '<span class="badge">EDITADO</span>' : ''}
+          </div>
+          <span class="muted">${o.at}</span>
+        </div>
+        <div><strong>${o.summary}</strong></div>
+        <div class="muted mt-2">Borda: ${o.borda}${o.drinks && o.drinks.length ? ` • Bebidas: ${o.drinks.join(', ')}` : ''}</div>
+        ${o.obs ? `<div class="muted mt-2">Obs: ${o.obs}</div>` : ''}
+        <div class="seg-row mt-3">
+          <button class="btn btn-sm" onclick="openEditModal(${o.id})">Editar / Converter</button>
+          <button class="btn btn-ghost btn-sm" onclick="deleteOrder(${o.id})">Remover</button>
+        </div>
+      `;
+      el.appendChild(card);
+    });
+  }
+
+  window.openEditModal = function(orderId) {
+    const order = state.orders.find(o => o.id === orderId);
+    if (!order) return;
+    editingOrderId = orderId;
+    document.getElementById('edit-modal-info').textContent =
+      `Mesa ${String(order.mesa).padStart(2, '0')} • Atual: ${order.type} — escolha para onde converter:`;
+    document.getElementById('edit-modal').classList.add('open');
+  };
+
+  window.closeEditModal = function() {
+    document.getElementById('edit-modal').classList.remove('open');
+    editingOrderId = null;
+  };
+
+  window.convertOrderTo = function(targetTab) {
+    const order = state.orders.find(o => o.id === editingOrderId);
+    const keepId = editingOrderId;
+    document.getElementById('edit-modal').classList.remove('open');
+    if (!order) return;
+    editingOrderId = keepId;
+
+    if (targetTab === 'lancamentos') {
+      lanc.mesa = order.mesa;
+      document.getElementById('lanc-mesa-badge').textContent = `Mesa ${String(order.mesa).padStart(2, '0')}`;
+      document.getElementById('lanc-obs').value = order.obs || '';
+      renderTableGrid('lanc-tables', () => lanc.mesa, m => { lanc.mesa = m; document.getElementById('lanc-mesa-badge').textContent = `Mesa ${String(m).padStart(2, '0')}`; });
+    } else if (targetTab === 'combo') {
+      comboState.mesa = order.mesa;
+      document.getElementById('combo-mesa-badge').textContent = `Mesa ${String(order.mesa).padStart(2, '0')}`;
+      document.getElementById('combo-obs').value = order.obs || '';
+      renderTableGrid('combo-tables', () => comboState.mesa, m => { comboState.mesa = m; document.getElementById('combo-mesa-badge').textContent = `Mesa ${String(m).padStart(2, '0')}`; });
+    } else if (targetTab === 'festival') {
+      fest.mesa = order.mesa;
+      document.getElementById('fest-mesa-badge').textContent = `Mesa ${String(order.mesa).padStart(2, '0')}`;
+      renderTableGrid('fest-tables', () => fest.mesa, m => { fest.mesa = m; document.getElementById('fest-mesa-badge').textContent = `Mesa ${String(m).padStart(2, '0')}`; });
+    }
+
+    goToTab(targetTab);
+    toast(`Editando pedido da Mesa ${String(order.mesa).padStart(2, '0')} em ${targetTab.toUpperCase()}.`);
+  };
+
+  window.deleteOrder = function(id) {
+    state.orders = state.orders.filter(o => o.id !== id);
+    saveDB();
+    renderComandas();
+    toast('Pedido removido.');
+  };
+
+  window.clearAllOrders = function() {
+    if (!state.orders.length) return;
+    if (!window.confirm('Apagar todas as comandas registradas?')) return;
+    state.orders = [];
+    saveDB();
+    renderComandas();
+    toast('Comandas limpas.');
+  };
+
+  // INIT
+  renderTableGrid('lanc-tables', () => lanc.mesa, m => { lanc.mesa = m; document.getElementById('lanc-mesa-badge').textContent = `Mesa ${String(m).padStart(2, '0')}`; });
+  renderTableGrid('combo-tables', () => comboState.mesa, m => { comboState.mesa = m; document.getElementById('combo-mesa-badge').textContent = `Mesa ${String(m).padStart(2, '0')}`; });
+  renderTableGrid('fest-tables', () => fest.mesa, m => { fest.mesa = m; document.getElementById('fest-mesa-badge').textContent = `Mesa ${String(m).padStart(2, '0')}`; });
+
+  renderLancFlavors();
+  renderLancBordas();
+  renderLancDrinks();
+  renderComboSelector();
+  renderFestival();
+  applyLocks();
+  setInterval(applyLocks, 30000);
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>

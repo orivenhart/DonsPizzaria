@@ -1,0 +1,17 @@
+{
+  "name": "DON'S PIZZARIA • Comanda v21",
+  "short_name": "Don's v21",
+  "description": "Sistema de comandas e controle de salão - DON'S PIZZARIA (v21)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Lira1887.JPG/256px-Lira1887.JPG",
+      "sizes": "256x256",
+      "type": "image/jpeg"
+    }
+  ]
+}
