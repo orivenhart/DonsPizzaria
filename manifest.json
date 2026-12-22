@@ -1,0 +1,13 @@
+{
+  "name": "DOM'S PIZZARIA - Comanda",
+  "short_name": "Comanda Don's",
+  "description": "Sistema de comanda da DOM'S PIZZARIA para mesas 1 a 15, festival, combos, bebidas e cardápio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "pt-BR",
+  "icons": []
+}
