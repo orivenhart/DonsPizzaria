@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dom's Pizzaria — V23</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0d0d0e" />
+  <style>
+    :root {
+      --bg: #0d0d0e;
+      --ink: #f2efe9;
+      --muted: #a6a198;
+      --line: rgba(242, 239, 233, 0.16);
+      --accent: #d4af37;
+      --danger: #d96b6b;
+      --ok: #68b684;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* Sem caixas ou bordas cinzas de fundo: tudo flui direto sobre o fundo */
+    .app-shell {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 20px 16px 96px;
+    }
+
+    .header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .avatar-wrap {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      margin-bottom: 10px;
+    }
+
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .brand-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .settings-btn {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--line);
+      margin-top: 12px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      padding: 12px 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--ink);
+      border-bottom-color: var(--accent);
+    }
+
+    .section {
+      padding: 18px 0;
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .notice {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
+      color: var(--danger);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .notice.info {
+      color: var(--accent);
+    }
+
+    .row-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="search"],
+    select {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      padding: 9px 2px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    select option {
+      background: #141416;
+      color: var(--ink);
+    }
+
+    .search-box {
+      margin: 12px 0 8px;
+    }
+
+    .flavor-list {
+      max-height: 230px;
+      overflow-y: auto;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+
+    .flavor-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 2px;
+      border-bottom: 1px solid rgba(242, 239, 233, 0.08);
+      cursor: pointer;
+    }
+
+    .flavor-item:last-child {
+      border-bottom: none;
+    }
+
+    .flavor-item input {
+      accent-color: var(--accent);
+      transform: scale(1.15);
+    }
+
+    .block-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin: 18px 0 8px;
+      color: var(--ink);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px 16px;
+      margin-top: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--line);
+    }
+
+    .feedback {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--ok);
+    }
+
+    /* Painel de Configurações sem caixas cinzas */
+    .settings-panel {
+      display: none;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+
+    .settings-panel.open {
+      display: block;
+    }
+
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(242, 239, 233, 0.08);
+    }
+
+    .char-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .ghost-btn {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    /* Modal de recorte estilo Instagram */
+    .crop-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 8, 9, 0.94);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .crop-modal.open {
+      display: flex;
+    }
+
+    .crop-stage {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .crop-stage img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: top left;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .crop-controls {
+      width: 260px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <button class="settings-btn" id="openSettingsBtn" type="button">Configurações</button>
+      <div class="avatar-wrap">
+        <img id="brandAvatar" src="moeda.jpg" alt="Emblema" />
+      </div>
+      <h1 class="brand-title" id="brandTitle">DOM'S PIZZARIA</h1>
+      <p class="brand-subtitle" id="brandSubtitle">Per ordine della casa • Mesas 1 a 15</p>
+    </header>
+
+    <section class="settings-panel" id="settingsPanel" aria-label="Configurações do cabeçalho e backup">
+      <div class="block-title" style="margin-top:0;">Personalização &amp; Backup (V23)</div>
+
+      <div style="margin-bottom:12px;">
+        <label for="cfgName">Nome do estabelecimento</label>
+        <input id="cfgName" type="text" maxlength="40" />
+      </div>
+
+      <div class="toggle-line">
+        <span>Check-in de mesas (exibir intervalo)</span>
+        <input id="cfgTableCheckin" type="checkbox" />
+      </div>
+
+      <div class="row-grid" id="tableRangeRow" style="margin-top:10px;">
+        <div>
+          <label for="cfgTableStart">Mesa inicial</label>
+          <input id="cfgTableStart" type="number" min="1" max="200" value="1" />
+        </div>
+        <div>
+          <label for="cfgTableEnd">Mesa final</label>
+          <input id="cfgTableEnd" type="number" min="1" max="200" value="15" />
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label for="cfgSubtitle">Subtítulo</label>
+        <input id="cfgSubtitle" type="text" />
+        <div class="char-hint" id="subtitleCounter">0 / 30 caracteres</div>
+      </div>
+
+      <div>
+        <label for="cfgPhotoInput">Foto do emblema (enquadramento estilo Instagram)</label>
+        <input id="cfgPhotoInput" type="file" accept="image/*" />
+      </div>
+
+      <div class="btn-row">
+        <button class="ghost-btn" id="saveSettingsBtn" type="button">Salvar alterações</button>
+        <button class="ghost-btn" id="exportJsonBtn" type="button">Exportar JSON</button>
+        <button class="ghost-btn" id="importJsonBtn" type="button">Importar JSON</button>
+        <button class="ghost-btn" id="resetDefaultsBtn" type="button">Restaurar padrão</button>
+        <input id="importJsonFile" type="file" accept="application/json,.json" style="display:none;" />
+      </div>
+      <div class="feedback" id="settingsFeedback"></div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="lancamentos" type="button">Lançamentos</button>
+      <button class="tab-btn" data-tab="combos" type="button">Combos</button>
+      <button class="tab-btn" data-tab="festivais" type="button">Festivais</button>
+    </nav>
+
+    <!-- ABA LANÇAMENTOS -->
+    <main class="section active" id="tab-lancamentos">
+      <div class="notice" id="lancamentosNotice">
+        Lançamentos bloqueados fora do horário de operação. Mesa e conta continuam livres.
+      </div>
+      <div class="row-grid">
+        <div>
+          <label for="mesaLanc">Mesa</label>
+          <select id="mesaLanc"></select>
+        </div>
+        <div>
+          <label for="contaLanc">Conta</label>
+          <select id="contaLanc">
+            <option>Conta 1</option>
+            <option>Conta 2</option>
+            <option>Conta 3</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <label for="buscaLanc">Buscar sabor</label>
+        <input id="buscaLanc" type="search" placeholder="Digite para filtrar..." />
+      </div>
+      <div class="flavor-list" id="listaLanc"></div>
+
+      <div class="block-title">Bebidas</div>
+      <div class="flavor-list" id="bebidasLanc"></div>
+
+      <button class="submit-btn" id="btnEnviarLanc" type="button" disabled>Confirmar lançamento</button>
+      <div class="feedback" id="fbLanc"></div>
+    </main>
+
+    <!-- ABA COMBOS -->
+    <section class="section" id="tab-combos">
+      <div class="notice" id="combosNotice">
+        Combos indisponíveis fora do horário permitido. Mesa e conta continuam livres.
+      </div>
+      <div class="row-grid">
+        <div>
+          <label for="mesaCombo">Mesa</label>
+          <select id="mesaCombo"></select>
+        </div>
+        <div>
+          <label for="contaCombo">Conta</label>
+          <select id="contaCombo">
+            <option>Conta 1</option>
+            <option>Conta 2</option>
+            <option>Conta 3</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="block-title">1. Sabores das pizzas do combo</div>
+      <div class="search-box">
+        <input id="buscaCombo" type="search" placeholder="Buscar sabor do combo..." />
+      </div>
+      <div class="flavor-list" id="listaCombo"></div>
+
+      <div class="block-title">2. Bebidas do combo</div>
+      <div class="flavor-list" id="bebidasCombo"></div>
+
+      <button class="submit-btn" id="btnEnviarCombo" type="button" disabled>Confirmar combo</button>
+      <div class="feedback" id="fbCombo"></div>
+    </section>
+
+    <!-- ABA FESTIVAIS -->
+    <section class="section" id="tab-festivais">
+      <div class="notice info" id="festivaisNotice"></div>
+      <div class="row-grid">
+        <div>
+          <label for="mesaFest">Mesa</label>
+          <select id="mesaFest"></select>
+        </div>
+        <div>
+          <label for="contaFest">Conta</label>
+          <select id="contaFest">
+            <option>Conta 1</option>
+            <option>Conta 2</option>
+            <option>Conta 3</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <label for="buscaFest">Buscar sabor do festival</label>
+        <input id="buscaFest" type="search" placeholder="Digite para filtrar..." />
+      </div>
+      <div class="flavor-list" id="listaFest"></div>
+
+      <button class="submit-btn" id="btnEnviarFest" type="button" disabled>Confirmar festival</button>
+      <div class="feedback" id="fbFest"></div>
+    </section>
+  </div>
+
+  <!-- MODAL CROP ESTILO INSTAGRAM -->
+  <div class="crop-modal" id="cropModal">
+    <div class="crop-stage" id="cropStage">
+      <img id="cropImg" alt="Prévia para recorte" />
+    </div>
+    <div class="crop-controls">
+      <label for="cropZoom">Zoom</label>
+      <input id="cropZoom" type="range" min="1" max="3" step="0.02" value="1" style="width:100%;" />
+      <div class="btn-row" style="justify-content:center;">
+        <button class="ghost-btn" id="applyCropBtn" type="button">Usar enquadramento</button>
+        <button class="ghost-btn" id="cancelCropBtn" type="button">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "doms_pizzaria_v23_config";
+    const SABORES = [
+      "Margherita", "Calabresa", "Portuguesa", "Quattro Formaggi",
+      "Pepperoni", "Diavola", "Frango com Catupiry", "Funghi",
+      "Parma e Rúcula", "Toscana", "Brigadeiro", "Romeu e Julieta"
+    ];
+    const BEBIDAS = [
+      "Coca-Cola Lata", "Guaraná Antarctica", "Água sem Gás",
+      "Água com Gás", "Vinho da Casa (Taça)", "Cerveja Long Neck"
+    ];
+
+    const DEFAULTS = {
+      name: "DOM'S PIZZARIA",
+      subtitle: "Per ordine della casa",
+      tableCheckin: true,
+      tableStart: 1,
+      tableEnd: 15,
+      avatarDataUrl: ""
+    };
+
+    // Janela de operação configurável (ajuste conforme o turno real)
+    const OPERATING_WINDOW = {
+      lancamentosOpen: false, // bloqueado por padrão até confirmar horário ativo
+      combosOpen: false
+    };
+
+    let config = loadConfig();
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULTS };
+        return { ...DEFAULTS, ...JSON.parse(raw) };
+      } catch {
+        return { ...DEFAULTS };
+      }
+    }
+
+    function saveConfig() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    }
+
+    function subtitleLimit() {
+      return config.tableCheckin ? 30 : 60;
+    }
+
+    function renderHeader() {
+      document.getElementById("brandTitle").textContent = config.name || DEFAULTS.name;
+      const baseSub = (config.subtitle || DEFAULTS.subtitle).slice(0, subtitleLimit());
+      const rangeText = config.tableCheckin
+        ? ` • Mesas ${config.tableStart} a ${config.tableEnd}`
+        : "";
+      document.getElementById("brandSubtitle").textContent = `${baseSub}${rangeText}`;
+      const avatar = document.getElementById("brandAvatar");
+      avatar.src = config.avatarDataUrl || "moeda.jpg";
+
+      // Popula mesas em todas as abas
+      const start = Math.max(1, Number(config.tableStart) || 1);
+      const end = Math.max(start, Number(config.tableEnd) || 15);
+      const options = [];
+      for (let i = start; i <= end; i++) {
+        options.push(`<option value="Mesa ${i}">Mesa ${i}</option>`);
+      }
+      ["mesaLanc", "mesaCombo", "mesaFest"].forEach((id) => {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = options.join("");
+        if (prev) el.value = prev;
+      });
+    }
+
+    function syncSettingsForm() {
+      document.getElementById("cfgName").value = config.name;
+      document.getElementById("cfgTableCheckin").checked = !!config.tableCheckin;
+      document.getElementById("cfgTableStart").value = config.tableStart;
+      document.getElementById("cfgTableEnd").value = config.tableEnd;
+      document.getElementById("tableRangeRow").style.display = config.tableCheckin ? "grid" : "none";
+
+      const limit = subtitleLimit();
+      const subInput = document.getElementById("cfgSubtitle");
+      subInput.maxLength = limit;
+      subInput.value = (config.subtitle || "").slice(0, limit);
+      updateSubtitleCounter();
+    }
+
+    function updateSubtitleCounter() {
+      const limit = subtitleLimit();
+      const input = document.getElementById("cfgSubtitle");
+      input.maxLength = limit;
+      if (input.value.length > limit) {
+        input.value = input.value.slice(0, limit);
+      }
+      document.getElementById("subtitleCounter").textContent = `${input.value.length} / ${limit} caracteres`;
+    }
+
+    function renderCheckboxes(containerId, items, filterText = "", namePrefix = "item") {
+      const el = document.getElementById(containerId);
+      const q = filterText.trim().toLowerCase();
+      const filtered = items.filter((item) => item.toLowerCase().includes(q));
+      el.innerHTML = filtered
+        .map(
+          (item) => `
+          <label class="flavor-item">
+            <span>${item}</span>
+            <input type="checkbox" name="${namePrefix}" value="${item}" />
+          </label>`
+        )
+        .join("");
+    }
+
+    function isWeekend() {
+      const day = new Date().getDay();
+      return day === 0 || day === 6;
+    }
+
+    function applyRules() {
+      // Lançamentos bloqueados conforme regra da V23
+      document.getElementById("btnEnviarLanc").disabled = !OPERATING_WINDOW.lancamentosOpen;
+      document.getElementById("btnEnviarCombo").disabled = !OPERATING_WINDOW.combosOpen;
+
+      const festNotice = document.getElementById("festivaisNotice");
+      const festBtn = document.getElementById("btnEnviarFest");
+      if (isWeekend()) {
+        festNotice.textContent = "Festivais só de seg. a sex. — lançamentos pausados no fim de semana.";
+        festNotice.className = "notice";
+        festBtn.disabled = true;
+      } else {
+        festNotice.textContent = "Festival ativo hoje (seg. a sex.). Selecione o sabor, a mesa e a conta.";
+        festNotice.className = "notice info";
+        festBtn.disabled = false;
+      }
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    // Configurações
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      syncSettingsForm();
+      document.getElementById("settingsPanel").classList.toggle("open");
+    });
+
+    document.getElementById("cfgTableCheckin").addEventListener("change", (e) => {
+      config.tableCheckin = e.target.checked;
+      document.getElementById("tableRangeRow").style.display = config.tableCheckin ? "grid" : "none";
+      updateSubtitleCounter();
+    });
+
+    document.getElementById("cfgSubtitle").addEventListener("input", updateSubtitleCounter);
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      config.name = (document.getElementById("cfgName").value || DEFAULTS.name).trim();
+      config.tableCheckin = document.getElementById("cfgTableCheckin").checked;
+      config.tableStart = Math.max(1, Number(document.getElementById("cfgTableStart").value) || 1);
+      config.tableEnd = Math.max(config.tableStart, Number(document.getElementById("cfgTableEnd").value) || 15);
+      config.subtitle = document.getElementById("cfgSubtitle").value.trim().slice(0, subtitleLimit());
+      saveConfig();
+      renderHeader();
+      document.getElementById("settingsFeedback").textContent = "Configurações salvas neste dispositivo.";
+    });
+
+    document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
+      config = { ...DEFAULTS };
+      saveConfig();
+      syncSettingsForm();
+      renderHeader();
+      document.getElementById("settingsFeedback").textContent = "Padrão restaurado.";
+    });
+
+    // Backup rápido em JSON
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const payload = {
+        version: "V23",
+        exportedAt: new Date().toISOString(),
+        config
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "doms-pizzaria-v23-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("settingsFeedback").textContent = "Backup JSON exportado.";
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", () => {
+      document.getElementById("importJsonFile").click();
+    });
+
+    document.getElementById("importJsonFile").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          const incoming = parsed.config || parsed;
+          config = { ...DEFAULTS, ...incoming };
+          config.subtitle = String(config.subtitle || "").slice(0, subtitleLimit());
+          saveConfig();
+          syncSettingsForm();
+          renderHeader();
+          document.getElementById("settingsFeedback").textContent = "Backup JSON importado com sucesso.";
+        } catch {
+          document.getElementById("settingsFeedback").textContent = "Arquivo JSON inválido.";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Crop estilo Instagram
+    const cropModal = document.getElementById("cropModal");
+    const cropStage = document.getElementById("cropStage");
+    const cropImg = document.getElementById("cropImg");
+    const cropZoom = document.getElementById("cropZoom");
+
+    let cropState = { scale: 1, x: 0, y: 0, baseW: 240, baseH: 240, dragging: false, startX: 0, startY: 0 };
+
+    function updateCropTransform() {
+      cropImg.style.width = `${cropState.baseW}px`;
+      cropImg.style.height = `${cropState.baseH}px`;
+      cropImg.style.transform = `translate(${cropState.x}px, ${cropState.y}px) scale(${cropState.scale})`;
+    }
+
+    document.getElementById("cfgPhotoInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        cropImg.onload = () => {
+          const ratio = cropImg.naturalWidth / cropImg.naturalHeight;
+          if (ratio >= 1) {
+            cropState.baseH = 240;
+            cropState.baseW = 240 * ratio;
+          } else {
+            cropState.baseW = 240;
+            cropState.baseH = 240 / ratio;
+          }
+          cropState.scale = 1;
+          cropState.x = (240 - cropState.baseW) / 2;
+          cropState.y = (240 - cropState.baseH) / 2;
+          cropZoom.value = "1";
+          updateCropTransform();
+          cropModal.classList.add("open");
+        };
+        cropImg.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    cropZoom.addEventListener("input", () => {
+      cropState.scale = Number(cropZoom.value);
+      updateCropTransform();
+    });
+
+    cropStage.addEventListener("pointerdown", (e) => {
+      cropState.dragging = true;
+      cropState.startX = e.clientX - cropState.x;
+      cropState.startY = e.clientY - cropState.y;
+      cropStage.setPointerCapture(e.pointerId);
+    });
+
+    cropStage.addEventListener("pointermove", (e) => {
+      if (!cropState.dragging) return;
+      cropState.x = e.clientX - cropState.startX;
+      cropState.y = e.clientY - cropState.startY;
+      updateCropTransform();
+    });
+
+    cropStage.addEventListener("pointerup", () => {
+      cropState.dragging = false;
+    });
+
+    document.getElementById("cancelCropBtn").addEventListener("click", () => {
+      cropModal.classList.remove("open");
+    });
+
+    document.getElementById("applyCropBtn").addEventListener("click", () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 400;
+      canvas.height = 400;
+      const ctx = canvas.getContext("2d");
+      const ratio = 400 / 240;
+      ctx.drawImage(
+        cropImg,
+        cropState.x * ratio,
+        cropState.y * ratio,
+        cropState.baseW * cropState.scale * ratio,
+        cropState.baseH * cropState.scale * ratio
+      );
+      config.avatarDataUrl = canvas.toDataURL("image/jpeg", 0.88);
+      saveConfig();
+      renderHeader();
+      cropModal.classList.remove("open");
+      document.getElementById("settingsFeedback").textContent = "Foto recortada e salva.";
+    });
+
+    // Inicialização
+    renderHeader();
+    renderCheckboxes("listaLanc", SABORES, "", "saborLanc");
+    renderCheckboxes("bebidasLanc", BEBIDAS, "", "bebidaLanc");
+    renderCheckboxes("listaCombo", SABORES, "", "saborCombo");
+    renderCheckboxes("bebidasCombo", BEBIDAS, "", "bebidaCombo");
+    renderCheckboxes("listaFest", SABORES, "", "saborFest");
+    applyRules();
+
+    document.getElementById("buscaLanc").addEventListener("input", (e) =>
+      renderCheckboxes("listaLanc", SABORES, e.target.value, "saborLanc")
+    );
+    document.getElementById("buscaCombo").addEventListener("input", (e) =>
+      renderCheckboxes("listaCombo", SABORES, e.target.value, "saborCombo")
+    );
+    document.getElementById("buscaFest").addEventListener("input", (e) =>
+      renderCheckboxes("listaFest", SABORES, e.target.value, "saborFest")
+    );
+
+    document.getElementById("btnEnviarFest").addEventListener("click", () => {
+      const mesa = document.getElementById("mesaFest").value;
+      const conta = document.getElementById("contaFest").value;
+      const sabores = [...document.querySelectorAll('input[name="saborFest"]:checked')].map((i) => i.value);
+      document.getElementById("fbFest").textContent = sabores.length
+        ? `Festival registrado (${mesa}, ${conta}): ${sabores.join(", ")}.`
+        : "Selecione ao menos um sabor antes de confirmar.";
+    });
+  </script>
+</body>
+</html>
